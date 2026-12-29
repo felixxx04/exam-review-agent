@@ -1,0 +1,152 @@
+[
+  {
+    "id": "TRAJ-01",
+    "initial_wrong_knowledge_point": "OS-KP-02",
+    "initial_error_cause": "概念混淆",
+    "initial_wrong_answer": "认为无名管道可供任意两个无亲缘关系进程使用。",
+    "targeted_task": {
+      "action": "用“亲缘关系”作为判断条件，对比无名管道和有名管道各自适用的进程关系，并口头举一个父子进程与两个独立进程的例子。",
+      "source": "4-进程通信与进程同步.pptx",
+      "slides": "1-5"
+    },
+    "retest_question": "两个彼此没有亲缘关系的独立程序要通过管道文件通信，课件支持选哪种管道？",
+    "retest_expected_answer": "有名管道。",
+    "mastery_if_pass": "mastered",
+    "mastery_if_fail": "needs_review"
+  },
+  {
+    "id": "TRAJ-02",
+    "initial_wrong_knowledge_point": "OS-KP-04",
+    "initial_error_cause": "概念混淆",
+    "initial_wrong_answer": "认为共享同一段内存就自动完成互斥。",
+    "targeted_task": {
+      "action": "复述共享内存“直接访问数据”的优点，再指出同步机制是否由共享内存本身提供，并说出课件举的补充手段。",
+      "source": "4-进程通信与进程同步.pptx",
+      "slides": "6-8"
+    },
+    "retest_question": "两个进程共用共享内存但仍会同时修改数据，课件指出还要补充什么？",
+    "retest_expected_answer": "共享内存本身没有同步机制，需要借助其他手段，例如信号量。",
+    "mastery_if_pass": "mastered",
+    "mastery_if_fail": "needs_review"
+  },
+  {
+    "id": "TRAJ-03",
+    "initial_wrong_knowledge_point": "OS-KP-07",
+    "initial_error_cause": "概念混淆",
+    "initial_wrong_answer": "认为自旋锁等待时会让出 CPU。",
+    "targeted_task": {
+      "action": "用一句话解释自旋锁等待时 CPU 的状态，并与课件中“等待和通知”的条件变量特征区分。",
+      "source": "4-进程通信与进程同步.pptx",
+      "slides": "17-20"
+    },
+    "retest_question": "线程暂时拿不到自旋锁时，它会一直占用 CPU 还是释放 CPU？",
+    "retest_expected_answer": "一直占用 CPU。",
+    "mastery_if_pass": "mastered",
+    "mastery_if_fail": "needs_review"
+  },
+  {
+    "id": "TRAJ-04",
+    "initial_wrong_knowledge_point": "OS-KP-09",
+    "initial_error_cause": "步骤错误",
+    "initial_wrong_answer": "把 semop 当作初始化函数，跳过 semctl。",
+    "targeted_task": {
+      "action": "按顺序写出 System V 信号量的获取/创建、初始化、PV 操作三个步骤及对应函数。",
+      "source": "4-进程通信与进程同步.pptx",
+      "slides": "17-20"
+    },
+    "retest_question": "已用 semget 得到信号量后，若要先初始化再执行 PV 操作，函数顺序是什么？",
+    "retest_expected_answer": "semctl 使用 SETVAL 初始化，然后用 semop 执行 PV 操作。",
+    "mastery_if_pass": "mastered",
+    "mastery_if_fail": "needs_review"
+  },
+  {
+    "id": "TRAJ-05",
+    "initial_wrong_knowledge_point": "OS-KP-11",
+    "initial_error_cause": "记忆遗漏",
+    "initial_wrong_answer": "记得创建线程但忘记等待线程结束的接口。",
+    "targeted_task": {
+      "action": "把示例中的线程生命周期按创建生产者、创建消费者、等待二者结束的顺序列出调用名。",
+      "source": "4-进程通信与进程同步.pptx",
+      "slides": "22-25"
+    },
+    "retest_question": "两个 pthread 线程都创建后，分别用什么函数等待它们运行结束？",
+    "retest_expected_answer": "pthread_join。",
+    "mastery_if_pass": "mastered",
+    "mastery_if_fail": "needs_review"
+  },
+  {
+    "id": "TRAJ-06",
+    "initial_wrong_knowledge_point": "OS-KP-20",
+    "initial_error_cause": "概念混淆",
+    "initial_wrong_answer": "把已停止运行但仍留有 task_struct 的进程称为停止态。",
+    "targeted_task": {
+      "action": "将“已退出但仍保留进程结构”和“进程暂停”分别匹配到僵尸态与停止态。",
+      "source": "实验2：进程控制与进程调度.pptx",
+      "slides": "1-5"
+    },
+    "retest_question": "进程运行已经结束，但内存中还留有其 task_struct，这属于哪种状态？",
+    "retest_expected_answer": "僵尸态（TASK_ZOMBIE）。",
+    "mastery_if_pass": "mastered",
+    "mastery_if_fail": "needs_review"
+  },
+  {
+    "id": "TRAJ-07",
+    "initial_wrong_knowledge_point": "OS-KP-22",
+    "initial_error_cause": "概念混淆",
+    "initial_wrong_answer": "认为 fork 在父子进程里都返回同一个子进程 PID。",
+    "targeted_task": {
+      "action": "画出 fork 成功后的父、子两条分支，分别标注返回值，再单独标出失败返回值。",
+      "source": "实验2：进程控制与进程调度.pptx",
+      "slides": "6-9"
+    },
+    "retest_question": "fork 成功后，父进程看到的返回值是什么，子进程看到的又是什么？",
+    "retest_expected_answer": "父进程得到新建子进程的 PID，子进程得到 0。",
+    "mastery_if_pass": "mastered",
+    "mastery_if_fail": "needs_review"
+  },
+  {
+    "id": "TRAJ-08",
+    "initial_wrong_knowledge_point": "OS-KP-25",
+    "initial_error_cause": "步骤错误",
+    "initial_wrong_answer": "只等待子进程，不知道 wait 还负责收集退出信息。",
+    "targeted_task": {
+      "action": "按课件描述复盘父进程调用 wait 后的阻塞、发现退出子进程、收集信息和返回过程。",
+      "source": "实验2：进程控制与进程调度.pptx",
+      "slides": "10-11"
+    },
+    "retest_question": "wait 找到已退出的子进程后，返回前还会完成什么工作？",
+    "retest_expected_answer": "收集子进程信息并将该子进程彻底销毁。",
+    "mastery_if_pass": "mastered",
+    "mastery_if_fail": "needs_review"
+  },
+  {
+    "id": "TRAJ-09",
+    "initial_wrong_knowledge_point": "OS-KP-14",
+    "initial_error_cause": "记忆遗漏",
+    "initial_wrong_answer": "只记录已分配分区，没有维护空闲分区表。",
+    "targeted_task": {
+      "action": "从头列出动态分区模拟的数据结构名称，并回忆课件列出的三种分配算法名称。",
+      "source": "5-内存管理.pptx",
+      "slides": "2-6"
+    },
+    "retest_question": "动态分区实验状态至少要用哪两张表记录，课件列出的三种分配算法是什么？",
+    "retest_expected_answer": "已分配分区表和空闲分区表；首次适应、最佳适应、最差适应。",
+    "mastery_if_pass": "mastered",
+    "mastery_if_fail": "needs_review"
+  },
+  {
+    "id": "TRAJ-10",
+    "initial_wrong_knowledge_point": "OS-KP-18",
+    "initial_error_cause": "步骤错误",
+    "initial_wrong_answer": "计算命中率时把页面失效次数除以总数当作命中率。",
+    "targeted_task": {
+      "action": "写出命中率公式并代入一组数字，例如失效 20 次、总访问 100 次，标明先求失效率再从 1 中相减。",
+      "source": "5-内存管理.pptx",
+      "slides": "7-11"
+    },
+    "retest_question": "总页面数 200、页面失效 30 次时，按课件公式命中率是多少？",
+    "retest_expected_answer": "1 - 30/200 = 0.85，即 85%。",
+    "mastery_if_pass": "mastered",
+    "mastery_if_fail": "needs_review"
+  }
+]

@@ -1,0 +1,198 @@
+[
+  {
+    "id": "OS-KP-01",
+    "name": "Linux 进程间通信机制概览",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "1-5",
+    "definition": "课件列举了管道、有名管道、消息队列、共享内存、信号量、套接字和信号等 Linux 进程间通信方式。"
+  },
+  {
+    "id": "OS-KP-02",
+    "name": "无名管道与有名管道",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "1-5",
+    "definition": "无名管道用于有亲缘关系的进程间通信，有名管道允许无亲缘关系的进程通信。"
+  },
+  {
+    "id": "OS-KP-03",
+    "name": "消息队列的特点与消息类型",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "6-8",
+    "definition": "消息队列在内核中以链式队列维护消息，接收进程可以按消息类型选择消息并遵循 FIFO 读取规则。"
+  },
+  {
+    "id": "OS-KP-04",
+    "name": "共享内存的原理、优点与局限",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "6-8",
+    "definition": "多个进程把同一段共享内存连接到各自地址空间，可直接访问共享数据，但同步需借助其他机制。"
+  },
+  {
+    "id": "OS-KP-05",
+    "name": "System V 共享内存操作函数",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "6-8",
+    "definition": "课件给出 shmget 创建或取得共享内存、shmat 连接、shmdt 分离以及 shmctl 控制的接口。"
+  },
+  {
+    "id": "OS-KP-06",
+    "name": "Linux IPC 中的套接字与信号",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "1-5",
+    "definition": "套接字可用于不同机器间的进程通信，信号用于通知进程某种事件发生。"
+  },
+  {
+    "id": "OS-KP-07",
+    "name": "同步原语的用途差别",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "17-20",
+    "definition": "课件区分互斥锁、自旋锁、条件变量、读写锁、记录锁和信号量的同步用途与行为。"
+  },
+  {
+    "id": "OS-KP-08",
+    "name": "POSIX 有名与无名信号量",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "17-20",
+    "definition": "课件说明两类 POSIX 信号量在存放方式、命名方式及可用于线程或进程同步方面的特点。"
+  },
+  {
+    "id": "OS-KP-09",
+    "name": "System V 信号量操作流程",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "17-20",
+    "definition": "课件的流程是用 semget 创建或获取信号量、用 semctl 的 SETVAL 初始化，再用 semop 执行 PV 操作。"
+  },
+  {
+    "id": "OS-KP-10",
+    "name": "生产者—消费者实验中的信号量",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "22-25",
+    "definition": "实验要求用 Linux 信号量机制模拟生产者向缓冲区放入产品、消费者从缓冲区取出产品。"
+  },
+  {
+    "id": "OS-KP-11",
+    "name": "线程创建、等待与 pthread 链接",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "22-25",
+    "definition": "实验示例用 pthread_create 创建生产者和消费者线程、用 pthread_join 等待，并需链接 pthread 库。"
+  },
+  {
+    "id": "OS-KP-12",
+    "name": "Linux 内存管理器的分工",
+    "source_file": "5-内存管理.pptx",
+    "slides": "2-6",
+    "definition": "课件分别介绍物理内存、虚拟内存、内核内存、内核虚拟内存和用户空间内存管理器的职责。"
+  },
+  {
+    "id": "OS-KP-13",
+    "name": "常见内存操作函数",
+    "source_file": "5-内存管理.pptx",
+    "slides": "2-6",
+    "definition": "课件列出动态分配、映射、取消映射、释放内存及取得分页大小等函数类别和名称。"
+  },
+  {
+    "id": "OS-KP-14",
+    "name": "动态分区分配模拟的数据结构与算法",
+    "source_file": "5-内存管理.pptx",
+    "slides": "2-6",
+    "definition": "动态分区模拟使用已分配分区表和空闲分区表，并比较首次、最佳和最差适应算法。"
+  },
+  {
+    "id": "OS-KP-15",
+    "name": "动态分区回收时的相邻分区处理",
+    "source_file": "5-内存管理.pptx",
+    "slides": "2-6",
+    "definition": "回收时要按上下相邻分区是否空闲的四种组合决定如何处理回收区。"
+  },
+  {
+    "id": "OS-KP-16",
+    "name": "页面置换算法种类",
+    "source_file": "5-内存管理.pptx",
+    "slides": "7-11",
+    "definition": "课件要求在请求分页模拟中比较 FIFO、LRU 和 OPT 三种页面置换算法。"
+  },
+  {
+    "id": "OS-KP-17",
+    "name": "页面置换模拟的容量与页面设置",
+    "source_file": "5-内存管理.pptx",
+    "slides": "7-11",
+    "definition": "模拟设置页面大小为 1 KB、用户内存容量为 4 至 32 页、用户虚存容量为 32 KB。"
+  },
+  {
+    "id": "OS-KP-18",
+    "name": "页面命中率及模拟观察",
+    "source_file": "5-内存管理.pptx",
+    "slides": "7-11",
+    "definition": "命中率按 1 减去页面失效次数与页面总数之比计算，课件观察到内存页数增加时命中率开始提高。"
+  },
+  {
+    "id": "OS-KP-19",
+    "name": "Linux PCB 与 task_struct",
+    "source_file": "实验2：进程控制与进程调度.pptx",
+    "slides": "1-5",
+    "definition": "课件以 task_struct 说明 Linux 进程控制块，示例字段包括进程标识、状态、调度信息、父子关系、文件和地址空间。"
+  },
+  {
+    "id": "OS-KP-20",
+    "name": "Linux 进程状态",
+    "source_file": "实验2：进程控制与进程调度.pptx",
+    "slides": "1-5",
+    "definition": "课件列出运行、可中断等待、不可中断等待、僵尸和停止等进程状态。"
+  },
+  {
+    "id": "OS-KP-21",
+    "name": "fork、vfork 与 clone 的创建方式",
+    "source_file": "实验2：进程控制与进程调度.pptx",
+    "slides": "6-9",
+    "definition": "课件概括 fork 用于普通进程创建、vfork 为共享式创建、clone 允许用户指定创建方式。"
+  },
+  {
+    "id": "OS-KP-22",
+    "name": "fork 的返回值",
+    "source_file": "实验2：进程控制与进程调度.pptx",
+    "slides": "6-9",
+    "definition": "fork 成功后在父进程返回子进程 ID、在子进程返回 0，出错时返回负值。"
+  },
+  {
+    "id": "OS-KP-23",
+    "name": "进程标识符查询接口",
+    "source_file": "实验2：进程控制与进程调度.pptx",
+    "slides": "6-9",
+    "definition": "getpid 取得当前进程 ID，getppid 取得父进程 ID，课件还列出进程组标识相关接口。"
+  },
+  {
+    "id": "OS-KP-24",
+    "name": "exec 函数族的作用",
+    "source_file": "实验2：进程控制与进程调度.pptx",
+    "slides": "10-11",
+    "definition": "Linux 进程创建与加载新映像分开，子进程通常可用 exec 系列函数替换为新程序映像。"
+  },
+  {
+    "id": "OS-KP-25",
+    "name": "wait 与 waitpid 的等待和回收",
+    "source_file": "实验2：进程控制与进程调度.pptx",
+    "slides": "10-11",
+    "definition": "父进程调用 wait 可等待子进程退出，并收集已退出子进程的信息以将其彻底销毁。"
+  },
+  {
+    "id": "OS-KP-26",
+    "name": "fork 创建子进程的实验流程",
+    "source_file": "实验2：进程控制与进程调度.pptx",
+    "slides": "12-14",
+    "definition": "实验要求父子进程分别输出进程信息，父进程等待子进程退出并取得其返回值。"
+  },
+  {
+    "id": "OS-KP-27",
+    "name": "fork 后用 exec 执行命令",
+    "source_file": "实验2：进程控制与进程调度.pptx",
+    "slides": "12-14",
+    "definition": "课件实验要求 fork 创建子进程后由子进程调用 exec 函数族执行 ls 命令。"
+  },
+  {
+    "id": "OS-KP-28",
+    "name": "进程通信实验的本地与网络方案",
+    "source_file": "4-进程通信与进程同步.pptx",
+    "slides": "12-15",
+    "definition": "石头剪子布实验可由裁判和选手进程组成，本地可选多种 IPC，网络版本可使用 socket。"
+  }
+]

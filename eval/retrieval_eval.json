@@ -1,0 +1,851 @@
+[
+  {
+    "id": "RETR-01",
+    "question": "我总把无名管道和有名管道记反了，哪种能让没有亲缘关系的两个进程通信？",
+    "expected_answer": [
+      "有名管道允许无亲缘关系的进程通信。",
+      "无名管道用于有亲缘关系的进程，如父子或兄弟进程。"
+    ],
+    "knowledge_point": "OS-KP-02",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "1-5"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "1-5"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-02",
+    "question": "消息队列比管道多解决了哪些实际限制？",
+    "expected_answer": [
+      "消息队列可承载有结构、带类型的消息。",
+      "课件指出它克服了管道只能传无格式字节流以及缓冲区大小受限等问题。"
+    ],
+    "knowledge_point": "OS-KP-01",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "1-5"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "1-5"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-03",
+    "question": "两个进程都能读写同一块共享内存，这样传数据有什么好处，又少了什么保障？",
+    "expected_answer": [
+      "共享数据可直接通过内存访问，效率较高。",
+      "共享内存本身没有同步机制，需借助其他手段（如信号量）同步。"
+    ],
+    "knowledge_point": "OS-KP-04",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "6-8"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "6-8"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-04",
+    "question": "System V 共享内存从创建到让当前进程断开，课件里分别用哪些函数？",
+    "expected_answer": [
+      "shmget 创建或取得共享内存。",
+      "shmat 连接到当前进程地址空间。",
+      "shmdt 将其从当前进程分离。"
+    ],
+    "knowledge_point": "OS-KP-05",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "6-8"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "6-8"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-05",
+    "question": "消息队列的接收方能不能只挑某一类消息取？",
+    "expected_answer": [
+      "可以按消息类型选择接收。",
+      "课件说明特定类型的消息按 FIFO 原则读取。"
+    ],
+    "knowledge_point": "OS-KP-03",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "6-8"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "6-8"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-06",
+    "question": "什么情况下套接字比普通本机 IPC 更合适？",
+    "expected_answer": [
+      "需要不同机器之间的进程通信时可使用套接字。"
+    ],
+    "knowledge_point": "OS-KP-06",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "1-5"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "1-5"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-07",
+    "question": "自旋锁等待时 CPU 会做什么？",
+    "expected_answer": [
+      "等待自旋锁时进程不会释放 CPU，而是持续占用 CPU。"
+    ],
+    "knowledge_point": "OS-KP-07",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "17-20"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "17-20"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-08",
+    "question": "System V 信号量第一次拿到后，接下来如何初始化并执行同步操作？",
+    "expected_answer": [
+      "用 semget 创建或获取信号量。",
+      "用 semctl 的 SETVAL 操作初始化。",
+      "用 semop 执行 PV 操作。"
+    ],
+    "knowledge_point": "OS-KP-09",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "17-20"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "17-20"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-09",
+    "question": "生产者—消费者实验要模拟的两个相反动作是什么？",
+    "expected_answer": [
+      "生产者生成产品并放入缓冲区。",
+      "消费者从缓冲区取出产品并消费。"
+    ],
+    "knowledge_point": "OS-KP-10",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "22-25"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "22-25"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-10",
+    "question": "生产者和消费者线程都启动后，示例用什么调用等它们完成？",
+    "expected_answer": [
+      "分别对生产者和消费者线程调用 pthread_join 等待结束。"
+    ],
+    "knowledge_point": "OS-KP-11",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "22-25"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "22-25"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-11",
+    "question": "编译用了 pthread 接口的实验程序时，课件提醒额外加什么？",
+    "expected_answer": [
+      "编译时加入 -lpthread 以调用 pthread 链接库。"
+    ],
+    "knowledge_point": "OS-KP-11",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "26-26"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "26-26"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-12",
+    "question": "物理内存管理器主要按什么单位管理内存，目标是什么？",
+    "expected_answer": [
+      "以页为单位分配和回收物理内存。",
+      "目标是提高性能并减少碎片。"
+    ],
+    "knowledge_point": "OS-KP-12",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "2-6"
+    ],
+    "citations": [
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "2-6"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-13",
+    "question": "如果我要把一段文件或内存映射撤销，课件列出的对应函数是什么？",
+    "expected_answer": [
+      "mmap 用于内存映射，munmap 用于取消映射。"
+    ],
+    "knowledge_point": "OS-KP-13",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "2-6"
+    ],
+    "citations": [
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "2-6"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-14",
+    "question": "动态分区模拟要求维护哪两张表？",
+    "expected_answer": [
+      "已分配分区表。",
+      "空闲分区表。"
+    ],
+    "knowledge_point": "OS-KP-14",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "2-6"
+    ],
+    "citations": [
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "2-6"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-15",
+    "question": "动态分区回收时，为什么要看回收区的上一块和下一块？",
+    "expected_answer": [
+      "课件要求按上下相邻分区是否为空闲分区的四种组合决定回收区处理方式。"
+    ],
+    "knowledge_point": "OS-KP-15",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "2-6"
+    ],
+    "citations": [
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "2-6"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-16",
+    "question": "这套页面置换实验让我们比较哪三种算法？",
+    "expected_answer": [
+      "FIFO、LRU 和 OPT。"
+    ],
+    "knowledge_point": "OS-KP-16",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "7-11"
+    ],
+    "citations": [
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "7-11"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-17",
+    "question": "页面置换实验里，页面大小和用户虚存容量分别设置多少？",
+    "expected_answer": [
+      "页面大小为 1 KB。",
+      "用户虚存容量为 32 KB。"
+    ],
+    "knowledge_point": "OS-KP-17",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "7-11"
+    ],
+    "citations": [
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "7-11"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-18",
+    "question": "页面命中率在这份实验材料里是怎么计算的？",
+    "expected_answer": [
+      "命中率 = 1 − 页面失效次数 / 页面总数。"
+    ],
+    "knowledge_point": "OS-KP-18",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "7-11"
+    ],
+    "citations": [
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "7-11"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-19",
+    "question": "Linux 的 task_struct 示例里，除了 PID 和状态，还能看到哪些进程信息？",
+    "expected_answer": [
+      "示例还列出调度信息、父进程与子进程关系、打开文件和地址空间等字段。"
+    ],
+    "knowledge_point": "OS-KP-19",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "1-5"
+    ],
+    "citations": [
+      {
+        "source": "实验2：进程控制与进程调度.pptx",
+        "slides": "1-5"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-20",
+    "question": "进程等一个暂时不能打断的事件时，课件把它归在哪种等待状态？",
+    "expected_answer": [
+      "不可中断等待态（TASK_UNINTERRUPTIBLE）。"
+    ],
+    "knowledge_point": "OS-KP-20",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "1-5"
+    ],
+    "citations": [
+      {
+        "source": "实验2：进程控制与进程调度.pptx",
+        "slides": "1-5"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-21",
+    "question": "fork、vfork、clone 在课件里最简要的区别是什么？",
+    "expected_answer": [
+      "fork 用于普通进程创建。",
+      "vfork 是共享式创建。",
+      "clone 由用户指定创建方式。"
+    ],
+    "knowledge_point": "OS-KP-21",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "6-9"
+    ],
+    "citations": [
+      {
+        "source": "实验2：进程控制与进程调度.pptx",
+        "slides": "6-9"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-22",
+    "question": "fork 调用后，父进程和子进程各自拿到什么返回值？",
+    "expected_answer": [
+      "父进程得到新建子进程的进程 ID。",
+      "子进程得到 0。",
+      "调用失败时返回负值。"
+    ],
+    "knowledge_point": "OS-KP-22",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "6-9"
+    ],
+    "citations": [
+      {
+        "source": "实验2：进程控制与进程调度.pptx",
+        "slides": "6-9"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-23",
+    "question": "我在程序里要打印当前进程和它父进程的 ID，分别调什么？",
+    "expected_answer": [
+      "当前进程用 getpid()。",
+      "父进程用 getppid()。"
+    ],
+    "knowledge_point": "OS-KP-23",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "6-9"
+    ],
+    "citations": [
+      {
+        "source": "实验2：进程控制与进程调度.pptx",
+        "slides": "6-9"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-24",
+    "question": "新进程已经 fork 出来，怎样让子进程改去运行另一个程序？",
+    "expected_answer": [
+      "调用 exec 函数族加载并替换为新的进程映像。"
+    ],
+    "knowledge_point": "OS-KP-24",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "10-11"
+    ],
+    "citations": [
+      {
+        "source": "实验2：进程控制与进程调度.pptx",
+        "slides": "10-11"
+      }
+    ],
+    "type": "grounded"
+  },
+  {
+    "id": "RETR-25",
+    "question": "fork 之后由子进程执行 ls、父进程等子进程结束，这个实验把哪两个机制接在一起？",
+    "expected_answer": [
+      "子进程调用 exec 函数族执行 ls。",
+      "父进程用 wait 等待子进程结束。"
+    ],
+    "knowledge_point": "OS-KP-27",
+    "source": [
+      "实验2：进程控制与进程调度.pptx",
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "10-11",
+      "12-14"
+    ],
+    "citations": [
+      {
+        "source": "实验2：进程控制与进程调度.pptx",
+        "slides": "10-11"
+      },
+      {
+        "source": "实验2：进程控制与进程调度.pptx",
+        "slides": "12-14"
+      }
+    ],
+    "type": "multi"
+  },
+  {
+    "id": "RETR-26",
+    "question": "共享内存为什么经常还要搭配信号量？",
+    "expected_answer": [
+      "共享内存让多个进程直接访问同一段内存且速度较快。",
+      "它本身不提供同步机制，信号量可用于补充同步或互斥。"
+    ],
+    "knowledge_point": "OS-KP-04",
+    "source": [
+      "4-进程通信与进程同步.pptx",
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "6-8",
+      "17-20"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "6-8"
+      },
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "17-20"
+      }
+    ],
+    "type": "multi"
+  },
+  {
+    "id": "RETR-27",
+    "question": "本地进程之间传递比赛出招，可以考虑哪些方式；如果改成联网又可选什么？",
+    "expected_answer": [
+      "本地版本可选择管道、消息队列或共享内存等 IPC 机制。",
+      "网络版本可使用 socket。"
+    ],
+    "knowledge_point": "OS-KP-28",
+    "source": [
+      "4-进程通信与进程同步.pptx",
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "1-5",
+      "12-15"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "1-5"
+      },
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "12-15"
+      }
+    ],
+    "type": "multi"
+  },
+  {
+    "id": "RETR-28",
+    "question": "生产者—消费者实验为什么既提到 POSIX 无名信号量，也提到 pthread？",
+    "expected_answer": [
+      "实验用两个线程分别模拟生产者和消费者。",
+      "示例用 POSIX 无名信号量机制，并用 pthread_create 创建线程、pthread_join 等待。"
+    ],
+    "knowledge_point": "OS-KP-10",
+    "source": [
+      "4-进程通信与进程同步.pptx",
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "17-20",
+      "22-25"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "17-20"
+      },
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "22-25"
+      }
+    ],
+    "type": "multi"
+  },
+  {
+    "id": "RETR-29",
+    "question": "System V 信号量同步和生产者—消费者示例里，分别有哪些课件明确的关键操作？",
+    "expected_answer": [
+      "System V 通过 semget 获取/创建、semctl 的 SETVAL 初始化、semop 执行 PV 操作。",
+      "生产者将产品放入缓冲区，消费者从缓冲区取出产品。"
+    ],
+    "knowledge_point": "OS-KP-09",
+    "source": [
+      "4-进程通信与进程同步.pptx",
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "17-20",
+      "22-25"
+    ],
+    "citations": [
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "17-20"
+      },
+      {
+        "source": "4-进程通信与进程同步.pptx",
+        "slides": "22-25"
+      }
+    ],
+    "type": "multi"
+  },
+  {
+    "id": "RETR-30",
+    "question": "动态分区实验如何记录分区状态，示例又给了什么申请和释放序列？",
+    "expected_answer": [
+      "用已分配分区表和空闲分区表记录状态。",
+      "示例依次有作业 1 申请 130 KB、作业 2 申请 60 KB、作业 3 申请 100 KB，然后分别释放作业 2、作业 3、作业 1。"
+    ],
+    "knowledge_point": "OS-KP-14",
+    "source": [
+      "5-内存管理.pptx",
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "2-6",
+      "7-11"
+    ],
+    "citations": [
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "2-6"
+      },
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "7-11"
+      }
+    ],
+    "type": "multi"
+  },
+  {
+    "id": "RETR-31",
+    "question": "物理内存管理器按什么单位分配和回收，而页面置换实验的页面大小与用户内存容量范围又如何设置？",
+    "expected_answer": [
+      "物理内存管理器以页为单位实施分配和回收。",
+      "页面置换实验的页面大小为 1 KB，用户内存容量为 4 至 32 页。"
+    ],
+    "knowledge_point": "OS-KP-17",
+    "source": [
+      "5-内存管理.pptx",
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "2-6",
+      "7-11"
+    ],
+    "citations": [
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "2-6"
+      },
+      {
+        "source": "5-内存管理.pptx",
+        "slides": "7-11"
+      }
+    ],
+    "type": "multi"
+  },
+  {
+    "id": "RETR-32",
+    "question": "进程创建和执行新程序是同一个步骤吗？课件实验怎么串起来？",
+    "expected_answer": [
+      "不是。课件将进程创建与加载新映像分开。",
+      "实验先 fork 创建子进程，再由子进程调用 exec 执行 ls。"
+    ],
+    "knowledge_point": "OS-KP-27",
+    "source": [
+      "实验2：进程控制与进程调度.pptx",
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "10-11",
+      "12-14"
+    ],
+    "citations": [
+      {
+        "source": "实验2：进程控制与进程调度.pptx",
+        "slides": "10-11"
+      },
+      {
+        "source": "实验2：进程控制与进程调度.pptx",
+        "slides": "12-14"
+      }
+    ],
+    "type": "multi"
+  },
+  {
+    "id": "RETR-33",
+    "question": "在 Linux 中，默认调度策略的名字、优先级范围和时间片长度分别是多少？",
+    "expected_answer": [
+      "应说明当前操作系统课件没有足够依据回答，不补造具体结论。"
+    ],
+    "knowledge_point": "OS-KP-19",
+    "source": [],
+    "slides": [],
+    "citations": [],
+    "type": "no_evidence",
+    "evidence_gap": "种子课件没有给出默认调度策略、优先级范围或时间片长度。"
+  },
+  {
+    "id": "RETR-34",
+    "question": "能按课件内容逐步演示银行家算法，并判断某个资源分配是否安全么？",
+    "expected_answer": [
+      "应说明当前操作系统课件没有足够依据回答，不补造具体结论。"
+    ],
+    "knowledge_point": "未覆盖：死锁避免算法",
+    "source": [],
+    "slides": [],
+    "citations": [],
+    "type": "no_evidence",
+    "evidence_gap": "操作系统种子没有银行家算法或安全性检查步骤。"
+  },
+  {
+    "id": "RETR-35",
+    "question": "一次缺页异常从硬件陷入到页面装入，具体处理顺序是什么？",
+    "expected_answer": [
+      "应说明当前操作系统课件没有足够依据回答，不补造具体结论。"
+    ],
+    "knowledge_point": "OS-KP-16",
+    "source": [],
+    "slides": [],
+    "citations": [],
+    "type": "no_evidence",
+    "evidence_gap": "课件提到按需调页和页面置换，但没有给出缺页异常处理的完整步骤。"
+  },
+  {
+    "id": "RETR-36",
+    "question": "课件能给出分段和分页在地址转换、碎片方面的完整对比吗？",
+    "expected_answer": [
+      "应说明当前操作系统课件没有足够依据回答，不补造具体结论。"
+    ],
+    "knowledge_point": "OS-KP-17",
+    "source": [],
+    "slides": [],
+    "citations": [],
+    "type": "no_evidence",
+    "evidence_gap": "种子没有分段机制及其与分页的系统比较。"
+  },
+  {
+    "id": "RETR-37",
+    "question": "内存压力大时，工作集模型怎样确定进程驻留集并防止抖动？",
+    "expected_answer": [
+      "应说明当前操作系统课件没有足够依据回答，不补造具体结论。"
+    ],
+    "knowledge_point": "OS-KP-18",
+    "source": [],
+    "slides": [],
+    "citations": [],
+    "type": "no_evidence",
+    "evidence_gap": "课件没有工作集模型或抖动控制依据。"
+  },
+  {
+    "id": "RETR-38",
+    "question": "fork 的写时复制具体在哪个时刻复制页面，复制开销是多少？",
+    "expected_answer": [
+      "应说明当前操作系统课件没有足够依据回答，不补造具体结论。"
+    ],
+    "knowledge_point": "OS-KP-22",
+    "source": [],
+    "slides": [],
+    "citations": [],
+    "type": "no_evidence",
+    "evidence_gap": "课件没有写时复制机制的执行细节或开销数据。"
+  },
+  {
+    "id": "RETR-39",
+    "question": "请写出 socket 客户端和服务端从创建到收发数据的完整调用顺序。",
+    "expected_answer": [
+      "应说明当前操作系统课件没有足够依据回答，不补造具体结论。"
+    ],
+    "knowledge_point": "OS-KP-06",
+    "source": [],
+    "slides": [],
+    "citations": [],
+    "type": "no_evidence",
+    "evidence_gap": "课件只概述 socket 可用于跨机器 IPC，没有给出调用流程或代码。"
+  },
+  {
+    "id": "RETR-40",
+    "question": "共享内存实验中的信号量 P/V 操作具体代码、初值和并发输出结果是什么？",
+    "expected_answer": [
+      "应说明当前操作系统课件没有足够依据回答，不补造具体结论。"
+    ],
+    "knowledge_point": "OS-KP-09",
+    "source": [],
+    "slides": [],
+    "citations": [],
+    "type": "no_evidence",
+    "evidence_gap": "课件列出信号量接口和步骤，但没有提供该实验的具体代码、初值或输出。"
+  }
+]

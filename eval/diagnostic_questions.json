@@ -1,0 +1,376 @@
+[
+  {
+    "id": "DIAG-01",
+    "question": "一对互不相关的进程要通过管道文件通信，应选哪种？",
+    "options": [
+      "A. 无名管道",
+      "B. 有名管道",
+      "C. 自旋锁",
+      "D. waitpid"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-02",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "1-5"
+    ],
+    "error_cause_category": "概念混淆"
+  },
+  {
+    "id": "DIAG-02",
+    "question": "判断正误：课件认为共享内存本身已经提供了进程间同步机制。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "correct_answer": "错误",
+    "knowledge_point": "OS-KP-04",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "6-8"
+    ],
+    "error_cause_category": "概念混淆"
+  },
+  {
+    "id": "DIAG-03",
+    "question": "System V 消息队列中，课件说接收进程可按什么选择消息？",
+    "options": [
+      "A. 消息类型",
+      "B. 发送进程的 PID",
+      "C. 文件扩展名",
+      "D. CPU 时间片"
+    ],
+    "correct_answer": "A",
+    "knowledge_point": "OS-KP-03",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "6-8"
+    ],
+    "error_cause_category": "记忆遗漏"
+  },
+  {
+    "id": "DIAG-04",
+    "question": "等待自旋锁时，进程会释放 CPU 让其他进程运行。判断正误。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "correct_answer": "错误",
+    "knowledge_point": "OS-KP-07",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "17-20"
+    ],
+    "error_cause_category": "概念混淆"
+  },
+  {
+    "id": "DIAG-05",
+    "question": "System V 信号量通过 semget 获取后，执行 PV 操作的接口是哪个？",
+    "options": [
+      "A. semctl",
+      "B. semop",
+      "C. shmget",
+      "D. shmdt"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-09",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "17-20"
+    ],
+    "error_cause_category": "记忆遗漏"
+  },
+  {
+    "id": "DIAG-06",
+    "question": "生产者—消费者实验中，生产者的动作是哪一项？",
+    "options": [
+      "A. 从缓冲区取出产品",
+      "B. 把产品放入缓冲区",
+      "C. 删除共享内存",
+      "D. 等待父进程"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-10",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "22-25"
+    ],
+    "error_cause_category": "题意误读"
+  },
+  {
+    "id": "DIAG-07",
+    "question": "课件示例中，等待一个已创建线程结束的调用是哪个？",
+    "options": [
+      "A. pthread_create",
+      "B. pthread_join",
+      "C. semget",
+      "D. fork"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-11",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "22-25"
+    ],
+    "error_cause_category": "步骤错误"
+  },
+  {
+    "id": "DIAG-08",
+    "question": "编译课件中的 pthread 实验代码需要附加哪个链接选项？",
+    "options": [
+      "A. -lpthread",
+      "B. -lshm",
+      "C. -lexec",
+      "D. -lpipe"
+    ],
+    "correct_answer": "A",
+    "knowledge_point": "OS-KP-11",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "26-26"
+    ],
+    "error_cause_category": "记忆遗漏"
+  },
+  {
+    "id": "DIAG-09",
+    "question": "物理内存管理器在课件中以什么单位实施分配与回收？",
+    "options": [
+      "A. 字节",
+      "B. 页",
+      "C. 文件",
+      "D. 线程"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-12",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "2-6"
+    ],
+    "error_cause_category": "记忆遗漏"
+  },
+  {
+    "id": "DIAG-10",
+    "question": "下列哪一对函数分别用于内存映射和取消映射？",
+    "options": [
+      "A. mmap 与 munmap",
+      "B. malloc 与 free",
+      "C. fork 与 wait",
+      "D. semget 与 semop"
+    ],
+    "correct_answer": "A",
+    "knowledge_point": "OS-KP-13",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "2-6"
+    ],
+    "error_cause_category": "概念混淆"
+  },
+  {
+    "id": "DIAG-11",
+    "question": "动态分区实验中，哪张表记录尚未分配的内存分区？",
+    "options": [
+      "A. 子进程表",
+      "B. 空闲分区表",
+      "C. 页面序列表",
+      "D. 消息类型表"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-14",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "2-6"
+    ],
+    "error_cause_category": "记忆遗漏"
+  },
+  {
+    "id": "DIAG-12",
+    "question": "页面置换模拟要求比较 FIFO、LRU 和 OPT。判断正误。",
+    "options": [
+      "正确",
+      "错误"
+    ],
+    "correct_answer": "正确",
+    "knowledge_point": "OS-KP-16",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "7-11"
+    ],
+    "error_cause_category": "记忆遗漏"
+  },
+  {
+    "id": "DIAG-13",
+    "question": "课件页面置换实验设置的页面大小是多少？",
+    "options": [
+      "A. 1 KB",
+      "B. 4 KB",
+      "C. 32 KB",
+      "D. 320 KB"
+    ],
+    "correct_answer": "A",
+    "knowledge_point": "OS-KP-17",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "7-11"
+    ],
+    "error_cause_category": "记忆遗漏"
+  },
+  {
+    "id": "DIAG-14",
+    "question": "页面失效次数为 20、页面总数为 100 时，按课件公式命中率是多少？",
+    "options": [
+      "A. 20%",
+      "B. 80%",
+      "C. 100%",
+      "D. 120%"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-18",
+    "source": [
+      "5-内存管理.pptx"
+    ],
+    "slides": [
+      "7-11"
+    ],
+    "error_cause_category": "步骤错误"
+  },
+  {
+    "id": "DIAG-15",
+    "question": "fork 成功时，子进程中 fork 的返回值是哪一个？",
+    "options": [
+      "A. 新子进程 PID",
+      "B. 0",
+      "C. -1",
+      "D. 父进程 PID"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-22",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "6-9"
+    ],
+    "error_cause_category": "概念混淆"
+  },
+  {
+    "id": "DIAG-16",
+    "question": "当前进程要取得自己的 PID，应调用哪个函数？",
+    "options": [
+      "A. getppid()",
+      "B. getpid()",
+      "C. wait()",
+      "D. execve()"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-23",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "6-9"
+    ],
+    "error_cause_category": "记忆遗漏"
+  },
+  {
+    "id": "DIAG-17",
+    "question": "子进程想加载并运行新程序映像，课件建议使用哪组函数？",
+    "options": [
+      "A. exec 函数族",
+      "B. shmctl 函数族",
+      "C. pthread 函数族",
+      "D. malloc 函数族"
+    ],
+    "correct_answer": "A",
+    "knowledge_point": "OS-KP-24",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "10-11"
+    ],
+    "error_cause_category": "概念混淆"
+  },
+  {
+    "id": "DIAG-18",
+    "question": "父进程调用 wait，课件描述的主要用途是什么？",
+    "options": [
+      "A. 创建共享内存",
+      "B. 查询子进程状态并收集退出信息",
+      "C. 生成消息类型",
+      "D. 设置页面大小"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-25",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "10-11"
+    ],
+    "error_cause_category": "概念混淆"
+  },
+  {
+    "id": "DIAG-19",
+    "question": "实验中要求子进程执行 ls 时，哪个操作顺序符合课件？",
+    "options": [
+      "A. 先 exec，再由父进程 fork",
+      "B. 父进程 fork，子进程调用 exec 执行 ls",
+      "C. 子进程 wait 后调用 mmap",
+      "D. 父进程调用 semop 执行 ls"
+    ],
+    "correct_answer": "B",
+    "knowledge_point": "OS-KP-27",
+    "source": [
+      "实验2：进程控制与进程调度.pptx"
+    ],
+    "slides": [
+      "12-14"
+    ],
+    "error_cause_category": "步骤错误"
+  },
+  {
+    "id": "DIAG-20",
+    "question": "网络版石头剪子布实验，课件建议使用哪种 IPC 机制？",
+    "options": [
+      "A. socket",
+      "B. 无名信号量",
+      "C. munmap",
+      "D. waitpid"
+    ],
+    "correct_answer": "A",
+    "knowledge_point": "OS-KP-28",
+    "source": [
+      "4-进程通信与进程同步.pptx"
+    ],
+    "slides": [
+      "12-15"
+    ],
+    "error_cause_category": "题意误读"
+  }
+]
