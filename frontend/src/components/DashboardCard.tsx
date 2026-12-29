@@ -3,8 +3,10 @@
 import { ReviewWorkbench } from "@/components/review/ReviewWorkbench";
 import { useChatStore } from "@/stores/chatStore";
 
-export function DashboardCard() {
+import type { Material } from "@/types";
+
+export function DashboardCard({ materials }: { materials: Material[] }) {
   const { mode } = useChatStore();
   if (mode !== "review") return null;
-  return <ReviewWorkbench />;
+  return <ReviewWorkbench materials={materials} />;
 }

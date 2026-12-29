@@ -6,20 +6,18 @@ import { LoaderCircle, X } from "lucide-react";
 
 interface DailyReviewFlowProps {
   mistakes: ReviewMistake[];
-  savingAction: "correction" | "mastered" | "cancelMastered" | null;
   savingMistakeId: string | null;
   onClose: () => void;
   onSaveCorrection: (mistake: ReviewMistake, note: string) => Promise<boolean>;
-  onMarkMastered: (mistake: ReviewMistake) => Promise<boolean>;
+  onStartStudy: (mistake: ReviewMistake) => void;
 }
 
 export function DailyReviewFlow({
   mistakes,
-  savingAction,
   savingMistakeId,
   onClose,
   onSaveCorrection,
-  onMarkMastered,
+  onStartStudy,
 }: DailyReviewFlowProps) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -28,6 +26,7 @@ export function DailyReviewFlow({
   const current = mistakes[index];
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
       mountedRef.current = false;
     };
@@ -41,11 +40,7 @@ export function DailyReviewFlow({
 
   if (!current) return null;
 
-  const savingCurrentMistake = savingMistakeId === current.id;
-  const savingCurrentCorrection =
-    savingCurrentMistake && savingAction === "correction";
-  const savingCurrentMastered =
-    savingCurrentMistake && savingAction === "mastered";
+  const savingCurrentCorrection = savingMistakeId === current.id;
   const done = index >= mistakes.length - 1;
 
   function goNext() {
@@ -64,17 +59,11 @@ export function DailyReviewFlow({
     }
   }
 
-  async function markMasteredAndContinue() {
-    if ((await onMarkMastered(current)) && mountedRef.current) {
-      goNext();
-    }
-  }
-
   return (
     <section
       className="review-panel daily-review-panel space-y-4 p-4"
       aria-label="今日复习"
-      aria-busy={savingCurrentCorrection || savingCurrentMastered}
+      aria-busy={savingCurrentCorrection}
     >
       <div className="flex items-center justify-between gap-3">
         <div>
@@ -172,7 +161,7 @@ export function DailyReviewFlow({
         <button
           type="button"
           onClick={saveAndContinue}
-          disabled={savingAction !== null}
+          disabled={savingMistakeId !== null}
           aria-busy={savingCurrentCorrection}
           className="review-primary-button daily-review-action px-3 py-2 text-sm font-medium"
         >
@@ -183,22 +172,16 @@ export function DailyReviewFlow({
         </button>
         <button
           type="button"
-          onClick={markMasteredAndContinue}
-          disabled={savingAction !== null}
-          aria-busy={savingCurrentMastered}
+          onClick={() => onStartStudy(current)}
+          disabled={savingMistakeId !== null}
           className="review-secondary-button daily-review-action px-3 py-2 text-sm font-medium"
         >
-          {savingCurrentMastered && (
-            <LoaderCircle size={15} className="animate-spin" />
-          )}
-          {savingCurrentMastered ? "正在更新…" : "已掌握"}
+          打开定向复习
         </button>
       </div>
-      {(savingCurrentCorrection || savingCurrentMastered) && (
+      {savingCurrentCorrection && (
         <p className="review-operation-feedback" role="status">
-          {savingCurrentCorrection
-            ? "正在保存订正并记录进度…"
-            : "正在更新掌握状态…"}
+          正在保存订正并记录进度…
         </p>
       )}
     </section>

@@ -4,6 +4,7 @@ import { useQuizStore } from "@/stores/quizStore";
 import { useChatStore } from "@/stores/chatStore";
 import { api } from "@/lib/api";
 import { getQuizOptionState } from "@/lib/quizOptionState";
+import { AdaptiveStudyFlow } from "@/components/AdaptiveStudyFlow";
 import {
   CheckCircle2,
   XCircle,
@@ -17,11 +18,12 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { CSSProperties } from "react";
-import type { ScoreResult } from "@/types";
+import type { Material, ScoreResult } from "@/types";
 
-export function QuizCard() {
+export function QuizCard({ materials = [] }: { materials?: Material[] }) {
   const {
     questions,
+    kind,
     currentIndex,
     answers,
     scores,
@@ -35,6 +37,15 @@ export function QuizCard() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  if (kind === "diagnostic" && questions.length > 0) {
+    return (
+      <AdaptiveStudyFlow
+        key={questions[currentIndex].id}
+        materials={materials}
+      />
+    );
+  }
+
   if (mode !== "quiz") return null;
 
   if (questions.length === 0) {
@@ -45,7 +56,7 @@ export function QuizCard() {
         </div>
         <span className="quiz-eyebrow">章节练习</span>
         <h2>还没有生成练习题</h2>
-        <p>在问答模式中输入“开始测验”，系统会根据当前资料生成一组题目。</p>
+        <p>选择课程资料和考试日期，开始一轮有课件依据的诊断。</p>
         <div className="quiz-empty-note">
           <span>单选题</span>
           <span>即时反馈</span>
@@ -54,9 +65,9 @@ export function QuizCard() {
         <button
           type="button"
           className="quiz-empty-action"
-          onClick={() => setMode("ask")}
+          onClick={() => setMode("home")}
         >
-          去生成题目
+          去生成诊断卷
           <ArrowRight size={16} aria-hidden="true" />
         </button>
       </div>
@@ -174,7 +185,7 @@ export function QuizCard() {
                     onClick={() =>
                       !isSubmitted && answerQuestion(q.id, optionState.letter)
                     }
-                    disabled={isSubmitted}
+                    disabled={isSubmitted || submitting}
                     className="quiz-option"
                     data-selected={optionState.isSelected}
                     data-correct={optionState.isCorrect}
@@ -215,6 +226,16 @@ export function QuizCard() {
             </div>
           )}
 
+          {q.question_type === "fill_blank" && (
+            <label className="adaptive-fill-answer">
+              <span>你的答案</span>
+              <input
+                value={selected ?? ""}
+                disabled={isSubmitted || submitting}
+                onChange={(event) => answerQuestion(q.id, event.target.value)}
+              />
+            </label>
+          )}
           {isSubmitted && (
             <div
               className="quiz-feedback"
@@ -236,7 +257,7 @@ export function QuizCard() {
             </div>
           )}
 
-          {!isSubmitted && selected && (
+          {!isSubmitted && selected?.trim() && (
             <div className="quiz-submit-row">
               <span className="quiz-submit-hint">提交后会立即显示答案解析</span>
               <button

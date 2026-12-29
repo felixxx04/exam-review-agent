@@ -24,12 +24,39 @@ export interface QuizQuestion {
   difficulty: number;
   topic: string;
   source_chunk_ids: string[];
+  knowledge_point?: string;
+  citations?: QuizCitation[];
+}
+
+export interface QuizCitation {
+  chunk_id: string;
+  source: string;
+  page_number: number | null;
+  slide_number: number | null;
+  location: string;
+  excerpt: string;
 }
 
 export interface QuizData {
   questions: QuizQuestion[];
   topic: string;
   total: number;
+}
+
+export interface DiagnosticQuizData {
+  session_id: number | null;
+  course_id?: number;
+  state: "diagnostic_ready" | "insufficient_evidence";
+  questions: QuizQuestion[];
+  covered_knowledge_points: Array<{
+    knowledge_point: string;
+    question_id: string;
+    citations: QuizCitation[];
+  }>;
+  uncovered_knowledge_points: string[];
+  uncovered_reasons: Record<string, string>;
+  refusal?: string;
+  coverage?: string;
 }
 
 export interface Material {
@@ -119,6 +146,38 @@ export interface ReviewMistake {
   mastered_at: string | null;
   next_review_at: string | null;
   review_history: Array<Record<string, unknown>>;
+  error_cause_category: ErrorCauseCategory | null;
+  error_cause_label: string | null;
+}
+
+export type ErrorCauseCategory =
+  "概念混淆" | "步骤错误" | "记忆遗漏" | "题意误读";
+
+export interface AdaptiveTaskData {
+  mistake_id: string;
+  state: "retest_ready";
+  task: {
+    knowledge_point: string;
+    error_cause_category: ErrorCauseCategory;
+    action: string;
+    evidence: Array<{
+      chunk_id: string;
+      source: string;
+      location: string;
+    }>;
+  };
+  retest_question: Omit<QuizQuestion, "id" | "topic" | "difficulty"> & {
+    id: number;
+  };
+}
+
+export interface AdaptiveRetestData {
+  mistake_id: string;
+  question_id: number;
+  is_correct: boolean;
+  state: "mastered" | "needs_review";
+  mastery_updated: boolean;
+  mistake: ReviewMistake;
 }
 
 export interface ReviewSummary {
@@ -139,6 +198,7 @@ export interface MistakeUpdatePayload {
   correction_note?: string;
   status?: ReviewMistakeStatus;
   mastered?: boolean;
+  error_cause_category?: ErrorCauseCategory;
 }
 
 export interface DailySessionData {
@@ -168,11 +228,18 @@ export interface MistakeExportData {
   content: string;
 }
 
-export type AppMode = "ask" | "quiz" | "review";
+export type AppMode = "home" | "ask" | "quiz" | "review";
 
 export interface ScoreResult {
   is_correct: boolean;
   mistake_recorded: boolean;
+  mistake_id?: string | null;
+  possible_error_cause?: {
+    label: string;
+    category: ErrorCauseCategory;
+    attribution_method: "configured_llm" | "fallback";
+    editable: boolean;
+  } | null;
   score: number;
   feedback: string;
 }

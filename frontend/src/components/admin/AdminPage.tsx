@@ -157,11 +157,11 @@ export function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[color:var(--color-bg)] px-4 py-8 sm:px-8">
+    <main className="admin-page min-h-screen bg-[color:var(--color-bg)] px-4 py-8 sm:px-8">
       <div className="mx-auto max-w-6xl">
         <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="eyebrow">ADMIN CONSOLE</p>
+            <p className="eyebrow">页注 · 管理</p>
             <h1 className="text-3xl font-semibold">管理后台</h1>
             <p className="mt-2 text-sm text-muted">
               邀请码、用户和资料处理任务
@@ -349,7 +349,7 @@ function InviteSection({
       tabIndex={0}
       className="space-y-5"
     >
-      <div className="glass-readable rounded-[var(--radius-panel)] p-5">
+      <div className="admin-panel rounded-[var(--radius-panel)] p-5">
         <h2 id="invites-heading" className="text-lg font-semibold">
           邀请码管理
         </h2>
@@ -401,7 +401,7 @@ function InviteSection({
           label="邀请码分页"
         />
       </div>
-      <div className="glass-readable overflow-x-auto rounded-[var(--radius-panel)] p-5">
+      <div className="admin-panel overflow-x-auto rounded-[var(--radius-panel)] p-5">
         <h3 className="mb-3 font-semibold">已有邀请码</h3>
         {invites.length === 0 ? (
           <p className="py-6 text-sm text-muted">暂无邀请码</p>
@@ -519,7 +519,7 @@ function UserSection({
       role="tabpanel"
       aria-labelledby="admin-tab-users"
       tabIndex={0}
-      className="glass-readable overflow-x-auto rounded-[var(--radius-panel)] p-5"
+      className="admin-panel overflow-x-auto rounded-[var(--radius-panel)] p-5"
     >
       <h2 className="mb-3 text-lg font-semibold">用户管理</h2>
       {users.length === 0 ? (
@@ -593,7 +593,7 @@ function JobSection({
       role="tabpanel"
       aria-labelledby="admin-tab-jobs"
       tabIndex={0}
-      className="glass-readable overflow-x-auto rounded-[var(--radius-panel)] p-5"
+      className="admin-panel overflow-x-auto rounded-[var(--radius-panel)] p-5"
     >
       <h2 className="mb-3 text-lg font-semibold">资料处理任务</h2>
       {jobs.length === 0 ? (

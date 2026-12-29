@@ -2,8 +2,11 @@ import type {
   Conversation,
   ConversationListData,
   ConversationMessage,
+  AdaptiveRetestData,
+  AdaptiveTaskData,
   DailySessionData,
   DashboardData,
+  DiagnosticQuizData,
   LearningProfile,
   Material,
   MistakeExportData,
@@ -34,6 +37,7 @@ interface ConversationMessagesData {
 
 interface QuizSubmitPayload {
   questionId: string;
+  courseId?: number;
   correctAnswer: string;
   studentAnswer: string;
   questionType: string;
@@ -205,7 +209,10 @@ async function fetch(input: RequestInfo | URL, init: RequestInit = {}) {
 
 async function unwrap<T>(response: Response): Promise<T> {
   const body = (await response.json()) as ApiEnvelope<T> & {
-    detail?: string | Array<{ msg?: string; loc?: Array<string | number> }>;
+    detail?:
+      | string
+      | { message: string }
+      | Array<{ msg?: string; loc?: Array<string | number> }>;
   };
   if (!body.success) {
     const validationMessage = Array.isArray(body.detail)
@@ -213,7 +220,9 @@ async function unwrap<T>(response: Response): Promise<T> {
           .map((item) => item.msg)
           .filter((message): message is string => Boolean(message))
           .join("；")
-      : body.detail;
+      : typeof body.detail === "string"
+        ? body.detail
+        : body.detail?.message;
     throw new Error(
       body.error?.message ?? validationMessage ?? "Request failed",
     );
@@ -331,6 +340,17 @@ export const api = {
   },
 
   quiz: {
+    generateDiagnostic: (payload: {
+      knowledge_points: string[];
+      course_id: number;
+      material_scope: string[];
+    }) =>
+      fetch(`${API_BASE}/api/quiz/diagnostic/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).then((r) => unwrap<DiagnosticQuizData>(r)),
+
     generate: (topic: string, difficulty: number, count: number) =>
       fetch(`${API_BASE}/api/quiz/generate`, {
         method: "POST",
@@ -344,6 +364,7 @@ export const api = {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question_id: payload.questionId,
+          course_id: payload.courseId,
           correct_answer: payload.correctAnswer,
           student_answer: payload.studentAnswer,
           question_type: payload.questionType,
@@ -377,16 +398,37 @@ export const api = {
     },
 
     mistake: (id: string) =>
-      fetch(`${API_BASE}/api/review/mistakes/${id}`).then((r) =>
-        unwrap<ReviewMistake>(r),
+      fetch(`${API_BASE}/api/review/mistakes/${encodeURIComponent(id)}`).then(
+        (r) => unwrap<ReviewMistake>(r),
       ),
 
     updateMistake: (id: string, payload: MistakeUpdatePayload) =>
-      fetch(`${API_BASE}/api/review/mistakes/${id}`, {
+      fetch(`${API_BASE}/api/review/mistakes/${encodeURIComponent(id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       }).then((r) => unwrap<ReviewMistake>(r)),
+
+    adaptiveTask: (id: string) =>
+      fetch(
+        `${API_BASE}/api/review/mistakes/${encodeURIComponent(id)}/adaptive-task`,
+        {
+          method: "POST",
+        },
+      ).then((r) => unwrap<AdaptiveTaskData>(r)),
+
+    retest: (
+      id: string,
+      payload: { question_id: number; student_answer: string },
+    ) =>
+      fetch(
+        `${API_BASE}/api/review/mistakes/${encodeURIComponent(id)}/retest`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      ).then((r) => unwrap<AdaptiveRetestData>(r)),
 
     dailySession: (payload: { limit: number }) =>
       fetch(`${API_BASE}/api/review/daily-session`, {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FileText } from "lucide-react";
 import { useChatStore } from "@/stores/chatStore";
 
 const THINKING_STEPS = [
@@ -53,10 +54,13 @@ export function MessageList() {
                       <span
                         key={ci}
                         className="citation-chip"
+                        role="note"
                         data-role={isUser ? "user" : "assistant"}
+                        aria-label={`引用 ${c.source}${c.page ? `，第 ${c.page} 页` : ""}`}
                       >
+                        <FileText size={12} aria-hidden="true" />
                         {c.source}
-                        {c.page ? ` P.${c.page}` : ""}
+                        {c.page ? ` · 第 ${c.page} 页` : ""}
                       </span>
                     ))}
                   </div>

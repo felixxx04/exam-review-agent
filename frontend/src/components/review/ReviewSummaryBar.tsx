@@ -29,12 +29,16 @@ export function ReviewSummaryBar({
       <div className="flex flex-wrap items-center gap-5 text-sm">
         <Metric label="待复习错题" value={summary.pending_count} />
         <Metric label="薄弱知识点" value={weakConceptCount} />
-        <Metric
-          label="平均正确率"
-          value={`${Math.round(averageAccuracy * 100)}%`}
-          tone={averageAccuracy < 0.6 ? "danger" : "normal"}
-        />
-        <Metric label="已掌握" value={summary.mastered_count} />
+        {weakConceptCount > 0 && (
+          <Metric
+            label="平均正确率"
+            value={`${Math.round(averageAccuracy * 100)}%`}
+            tone={averageAccuracy < 0.6 ? "danger" : "normal"}
+          />
+        )}
+        {summary.mastered_count > 0 && (
+          <Metric label="已掌握" value={summary.mastered_count} />
+        )}
       </div>
 
       <div className="flex items-center gap-2">

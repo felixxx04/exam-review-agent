@@ -25,9 +25,9 @@ export function AuthShell({
           <BookOpenCheck size={28} strokeWidth={1.8} />
         </div>
         <div>
-          <p className="auth-brand-kicker">EXAM REVIEW AGENT</p>
-          <h1 id="auth-brand-title">AI 学习工作台</h1>
-          <p className="auth-brand-note">继续今天的学习节奏。</p>
+          <p className="auth-brand-kicker">页注 · 考前复习</p>
+          <h1 id="auth-brand-title">期末复习，从一次诊断开始</h1>
+          <p className="auth-brand-note">按课件页码核对薄弱点，用新题复测。</p>
         </div>
       </section>
 

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { MATERIAL_FILE_ACCEPT } from "@/lib/config";
 import { conversationMessageToMessages } from "@/lib/conversationMessages";
-import { useChatStream } from "@/hooks/useChatStream";
+import "./workspace.css";
+import "./study.css";
 import { useMaterials } from "@/hooks/useMaterials";
 import { useChatStore } from "@/stores/chatStore";
 import { AppSidebar } from "@/components/AppSidebar";
@@ -14,15 +15,7 @@ import { ChatInput } from "@/components/ChatInput";
 import { QuizCard } from "@/components/QuizCard";
 import { DashboardCard } from "@/components/DashboardCard";
 import { AuthGate } from "@/components/auth/AuthGate";
-import type { Material } from "@/types";
-import {
-  BarChart3,
-  ArrowUpRight,
-  FileText,
-  Loader2,
-  MessageCircle,
-  Upload,
-} from "lucide-react";
+import { DiagnosticHome } from "@/components/DiagnosticHome";
 
 export default function Home() {
   return (
@@ -36,12 +29,11 @@ function Workspace() {
   const {
     messages,
     mode,
-    isStreaming,
+    setMode,
     materialScope,
     setConversationId,
     setMaterialScope,
     setMessages,
-    setMode,
   } = useChatStore();
   const {
     materials,
@@ -50,13 +42,55 @@ function Workspace() {
     deleteMaterial,
     refetch,
   } = useMaterials();
-  const { sendMessage } = useChatStream({
-    onConversationChange: refreshConversations,
-  });
+  const [commandsOpen, setCommandsOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [conversationsVersion, setConversationsVersion] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const quickUploadRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState("");
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 760px)");
+    const resetDrawer = () => setSidebarOpen(false);
+    media.addEventListener("change", resetDrawer);
+    return () => media.removeEventListener("change", resetDrawer);
+  }, []);
+
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        sidebarOpen ||
+        document.querySelector(
+          'dialog[open], [role="dialog"][data-state="open"]',
+        )
+      )
+        return;
+
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!event.repeat) setCommandsOpen((open) => !open);
+      } else if (
+        event.key === "/" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !commandsOpen &&
+        mode === "ask" &&
+        !(
+          event.target instanceof HTMLElement &&
+          event.target.closest("input, textarea, select, [contenteditable]")
+        )
+      ) {
+        event.preventDefault();
+        document.getElementById("study-question")?.focus();
+      }
+    }
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, [commandsOpen, mode, sidebarOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,11 +131,14 @@ function Workspace() {
 
   async function handleUpload(files: FileList | null) {
     if (!files || files.length === 0) return;
+    setUploadError("");
     setUploading(true);
     try {
       for (const file of Array.from(files)) {
         await uploadMaterial(file);
       }
+    } catch {
+      setUploadError("资料上传失败，请检查文件后重试。");
     } finally {
       setUploading(false);
     }
@@ -123,18 +160,8 @@ function Workspace() {
     setConversationsVersion((version) => version + 1);
   }
 
-  const readyMaterials = materials.filter(
-    (material) => material.processing_status === "ready",
-  );
-  const activeMaterial =
-    materials.find((material) =>
-      materialScope.includes(material.original_filename),
-    ) ??
-    readyMaterials[0] ??
-    materials[0];
-
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-collapsed={collapsed} data-mode={mode}>
       <AppSidebar
         conversationsVersion={conversationsVersion}
         materials={materials}
@@ -145,64 +172,88 @@ function Workspace() {
         onConversationChange={refreshConversations}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        commandsOpen={commandsOpen}
+        onCommandsClose={() => setCommandsOpen(false)}
       />
-
-      <main className="app-main">
+      <input
+        ref={quickUploadRef}
+        type="file"
+        multiple
+        accept={MATERIAL_FILE_ACCEPT}
+        hidden
+        onChange={async (event) => {
+          const input = event.currentTarget;
+          await handleUpload(input.files);
+          input.value = "";
+        }}
+        aria-label="添加课件"
+      />
+      {uploadError && (
+        <div className="upload-notice">
+          <span role="alert">{uploadError}</span>
+          <button
+            type="button"
+            aria-label="关闭上传提示"
+            onClick={() => setUploadError("")}
+          >
+            关闭
+          </button>
+        </div>
+      )}
+      <main className="app-main" inert={sidebarOpen}>
         <Header
           onConversationChange={refreshConversations}
           onMenuOpen={() => setSidebarOpen(true)}
+          collapsed={collapsed}
+          onToggleSidebar={() => setCollapsed(!collapsed)}
+          onCommandsOpen={() => setCommandsOpen(true)}
         />
         <div className="app-content">
-          {mode === "ask" && (
-            <section
-              id="mode-panel-ask"
-              className="ask-workspace"
-              aria-label="问答工作区"
-              role="tabpanel"
-              aria-labelledby="mode-tab-ask"
-            >
+          <section
+            hidden={mode !== "home"}
+            id="mode-panel-home"
+            className="mode-panel diagnostic-home-panel"
+            role="tabpanel"
+            aria-labelledby="mode-tab-home"
+          >
+            <DiagnosticHome
+              materials={materials}
+              materialsLoading={materialsLoading}
+              uploading={uploading}
+              onUpload={() => quickUploadRef.current?.click()}
+              onAskOpen={() => setMode("ask")}
+            />
+          </section>
+          <section
+            id="mode-panel-ask"
+            className="ask-workspace"
+            aria-label="问答工作区"
+            role="tabpanel"
+            aria-labelledby="mode-tab-ask"
+            hidden={mode !== "ask"}
+            data-empty={messages.length === 0}
+          >
+            {messages.length > 0 && (
               <div className="ask-scroll-area">
-                {messages.length === 0 ? (
-                  <QuickActions
-                    activeMaterial={activeMaterial}
-                    materials={materials}
-                    uploading={uploading}
-                    disabled={isStreaming}
-                    onUploadClick={() => quickUploadRef.current?.click()}
-                    onQuestionClick={(question) => sendMessage(question)}
-                    onReviewClick={() => setMode("review")}
-                  />
-                ) : (
-                  <MessageList />
-                )}
+                <MessageList />
               </div>
-              <input
-                ref={quickUploadRef}
-                type="file"
-                multiple
-                accept={MATERIAL_FILE_ACCEPT}
-                className="hidden"
-                onChange={async (event) => {
-                  const input = event.currentTarget;
-                  const files = input.files;
-                  await handleUpload(files);
-                  input.value = "";
-                }}
-                aria-label="上传复习资料"
-              />
-              <ChatInput onConversationChange={refreshConversations} />
-            </section>
-          )}
-          {mode === "quiz" && (
-            <div
-              id="mode-panel-quiz"
-              className="mode-panel"
-              role="tabpanel"
-              aria-labelledby="mode-tab-quiz"
-            >
-              <QuizCard />
-            </div>
-          )}
+            )}
+            <ChatInput
+              onConversationChange={refreshConversations}
+              materials={materials}
+              uploading={uploading}
+              onUploadClick={() => quickUploadRef.current?.click()}
+            />
+          </section>
+          <div
+            hidden={mode !== "quiz"}
+            id="mode-panel-quiz"
+            className="mode-panel"
+            role="tabpanel"
+            aria-labelledby="mode-tab-quiz"
+          >
+            <QuizCard materials={materials} />
+          </div>
           {mode === "review" && (
             <div
               id="mode-panel-review"
@@ -210,157 +261,11 @@ function Workspace() {
               role="tabpanel"
               aria-labelledby="mode-tab-review"
             >
-              <DashboardCard />
+              <DashboardCard materials={materials} />
             </div>
           )}
         </div>
       </main>
-    </div>
-  );
-}
-
-interface QuickActionsProps {
-  activeMaterial: Material | undefined;
-  materials: Material[];
-  uploading: boolean;
-  disabled: boolean;
-  onUploadClick: () => void;
-  onQuestionClick: (question: string) => void;
-  onReviewClick: () => void;
-}
-
-function QuickActions({
-  activeMaterial,
-  materials,
-  uploading,
-  disabled,
-  onUploadClick,
-  onQuestionClick,
-  onReviewClick,
-}: QuickActionsProps) {
-  const materialName = activeMaterial?.original_filename ?? "MQ.docx";
-  const materialReady = activeMaterial?.processing_status === "ready";
-  const materialStatus =
-    activeMaterial?.processing_status === "processing"
-      ? "资料处理中"
-      : activeMaterial?.processing_status === "pending"
-        ? "资料排队中"
-        : activeMaterial
-          ? "资料暂不可用"
-          : "等待上传资料";
-  const canAsk = !activeMaterial || materialReady;
-  const questions = [
-    `请总结 ${materialName} 的考试重点`,
-    `根据 ${materialName} 推荐 3 个最值得练习的问题`,
-    `梳理 ${materialName} 中容易混淆的概念`,
-  ];
-
-  return (
-    <div className="quick-actions">
-      <div className="quick-actions-heading">
-        <div className="quick-actions-heading-copy">
-          <p className="eyebrow">开始复习</p>
-          <h2>从当前资料开始提问</h2>
-          <p>
-            选择一个问题快速开始，回答会保留在当前会话中，并且始终围绕你选中的资料。
-          </p>
-        </div>
-        <div className="quick-actions-status" role="status">
-          <span aria-hidden="true" />
-          {materialReady ? "资料已就绪" : materialStatus}
-        </div>
-      </div>
-
-      <div className="quick-action-grid">
-        <article className="quick-card quick-card-primary">
-          <div className="quick-card-kicker">
-            <span className="quick-card-icon">
-              <MessageCircle size={20} />
-            </span>
-            <span>推荐起步</span>
-          </div>
-          <div>
-            <h3>先从一个具体问题开始</h3>
-            <p>点击问题会直接发送，也可以在下方输入框中改写成自己的问法。</p>
-          </div>
-          <div className="recommended-questions">
-            {questions.map((question) => (
-              <button
-                type="button"
-                key={question}
-                onClick={() => onQuestionClick(question)}
-                disabled={disabled || !canAsk}
-              >
-                <span>{question}</span>
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-        </article>
-
-        <aside className="quick-support-column" aria-label="学习辅助操作">
-          <section className="quick-context-panel">
-            <div className="quick-context-header">
-              <div>
-                <span className="quick-context-label">当前资料</span>
-                <h3>{activeMaterial?.original_filename ?? "尚未选择资料"}</h3>
-              </div>
-              <span className="quick-context-icon" aria-hidden="true">
-                {uploading ? (
-                  <Loader2 size={18} className="upload-spinner animate-spin" />
-                ) : (
-                  <Upload size={18} />
-                )}
-              </span>
-            </div>
-            <p>支持 PDF、DOCX、PPTX。上传后可在左侧文档库切换资料范围。</p>
-            <div className="document-strip">
-              {materials.length === 0 ? (
-                <span className="document-chip muted">
-                  <FileText size={14} />
-                  上传资料后会显示在这里
-                </span>
-              ) : (
-                materials.slice(0, 3).map((material) => (
-                  <span className="document-chip" key={material.id}>
-                    <FileText size={14} />
-                    {material.original_filename}
-                  </span>
-                ))
-              )}
-            </div>
-            <button
-              type="button"
-              className="quick-card-button"
-              aria-label="上传资料到当前会话"
-              onClick={onUploadClick}
-              disabled={uploading}
-            >
-              {uploading ? "上传中" : "上传资料"}
-            </button>
-          </section>
-
-          <section className="quick-context-panel quick-review-panel">
-            <div className="quick-context-header">
-              <div>
-                <span className="quick-context-label">复习入口</span>
-                <h3>薄弱知识点复习</h3>
-              </div>
-              <span className="quick-context-icon" aria-hidden="true">
-                <BarChart3 size={18} />
-              </span>
-            </div>
-            <p>查看测验后沉淀的薄弱概念，并针对低正确率内容重新练习。</p>
-            <button
-              type="button"
-              className="quick-card-button secondary"
-              onClick={onReviewClick}
-            >
-              查看复习面板
-            </button>
-          </section>
-        </aside>
-      </div>
     </div>
   );
 }

@@ -38,7 +38,7 @@ describe("Header", () => {
     vi.mocked(api.conversations.create).mockReset();
   });
 
-  it("renders the app title and three mode buttons", () => {
+  it("renders the app title and four mode buttons", () => {
     vi.mocked(api.auth.me).mockResolvedValue({ role: "user" } as never);
     render(<Header />);
 
@@ -51,7 +51,21 @@ describe("Header", () => {
     expect(screen.getByRole("tab", { name: /复习/ })).toBeInTheDocument();
   });
 
-  it("ask tab is selected by default", () => {
+  it("makes diagnosis the default and places Ask last", () => {
+    useChatStore.setState({ mode: useChatStore.getInitialState().mode });
+    render(<Header />);
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      "诊断",
+      "测验",
+      "复习",
+      "问答",
+    ]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("button", { name: /新会话/ })).toBeNull();
+  });
+
+  it("selects Ask when opened", () => {
     render(<Header />);
     expect(screen.getByRole("tab", { name: /问答/ })).toHaveAttribute(
       "aria-selected",
@@ -87,7 +101,7 @@ describe("Header", () => {
     useChatStore.setState({
       messages: [{ id: "old", role: "user", content: "旧问题", timestamp: 0 }],
       conversationId: 1,
-      mode: "quiz",
+      mode: "ask",
       isStreaming: false,
       materialScope: ["MQ.docx"],
     });

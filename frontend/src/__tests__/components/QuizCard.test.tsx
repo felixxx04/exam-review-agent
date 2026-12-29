@@ -54,13 +54,13 @@ describe("QuizCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("offers a path back to ask mode from the empty state", async () => {
+  it("offers a path to diagnosis from the empty state", async () => {
     const user = userEvent.setup();
     render(<QuizCard />);
 
-    await user.click(screen.getByRole("button", { name: /去生成题目/ }));
+    await user.click(screen.getByRole("button", { name: /去生成诊断卷/ }));
 
-    expect(useChatStore.getState().mode).toBe("ask");
+    expect(useChatStore.getState().mode).toBe("home");
   });
 
   it("does not render when mode is not quiz", () => {

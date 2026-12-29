@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { clearWorkspace } from "@/stores/clearWorkspace";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { api, AUTH_REQUIRED_EVENT } from "@/lib/api";
@@ -12,7 +13,10 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    const redirectToLogin = () => replace("/login");
+    const redirectToLogin = () => {
+      clearWorkspace();
+      replace("/login");
+    };
     window.addEventListener(AUTH_REQUIRED_EVENT, redirectToLogin);
 
     async function restoreSession() {
@@ -22,7 +26,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         try {
           await api.auth.refresh();
         } catch {
-          if (active) replace("/login");
+          if (active) redirectToLogin();
           return;
         }
       }

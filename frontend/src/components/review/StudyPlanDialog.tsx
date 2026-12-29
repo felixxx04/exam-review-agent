@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { StudyPlanData } from "@/types";
 import styles from "./review-workbench.module.css";
@@ -11,6 +11,7 @@ interface StudyPlanDialogProps {
   plan: StudyPlanData | null;
   error: string | null;
   onClose: () => void;
+  initialExamDate?: string | null;
   onGenerate: (payload: {
     exam_date: string;
     days_before_exam: number;
@@ -36,12 +37,19 @@ export function StudyPlanDialog({
   plan,
   error,
   onClose,
+  initialExamDate,
   onGenerate,
 }: StudyPlanDialogProps) {
-  const [examDate, setExamDate] = useState(defaultExamDate);
+  const [examDate, setExamDate] = useState(
+    () => initialExamDate || defaultExamDate(),
+  );
   const [days, setDays] = useState(7);
   const openerRef = useRef<HTMLElement | null>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (initialExamDate) setExamDate(initialExamDate);
+  }, [initialExamDate]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -146,7 +154,7 @@ export function StudyPlanDialog({
                   <div
                     role="alert"
                     className="study-plan-dialog-error text-sm"
-                    style={{ color: "#853f31" }}
+                    style={{ color: "var(--study-red)" }}
                   >
                     {error}
                   </div>

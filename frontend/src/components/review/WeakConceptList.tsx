@@ -62,7 +62,7 @@ export function WeakConceptList({ concepts, onRetest }: WeakConceptListProps) {
               className="review-primary-button weak-concept-retest flex w-full items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium"
             >
               <RefreshCw size={13} />
-              再测 {concept.concept}
+              练习 {concept.concept}
             </button>
           </div>
         ))

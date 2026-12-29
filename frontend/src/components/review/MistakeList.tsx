@@ -14,7 +14,8 @@ interface MistakeListProps {
   loading: boolean;
   hasFilters?: boolean;
   onSelect: (mistake: ReviewMistake) => void;
-  onRetestConcept: (concept: string) => void;
+  onStartStudy: (mistake: ReviewMistake) => void;
+  saving: boolean;
 }
 
 export function MistakeList({
@@ -23,7 +24,8 @@ export function MistakeList({
   loading,
   hasFilters = false,
   onSelect,
-  onRetestConcept,
+  onStartStudy,
+  saving,
 }: MistakeListProps) {
   if (loading && mistakes.length === 0) {
     return (
@@ -114,13 +116,16 @@ export function MistakeList({
                   上次错误 {formatDateTime(mistake.last_wrong_at)}
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={() => onRetestConcept(mistake.concept)}
-                className="review-secondary-button mistake-list-retest px-2.5 py-1 text-xs font-medium"
-              >
-                再测此题知识点
-              </button>
+              {mistake.status !== "mastered" && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => onStartStudy(mistake)}
+                  className="review-secondary-button mistake-list-retest px-2.5 py-1 text-xs font-medium"
+                >
+                  复习此题
+                </button>
+              )}
             </article>
           );
         })}

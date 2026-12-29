@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MistakeStudy } from "@/components/AdaptiveStudyFlow";
+import { readExamDate } from "@/lib/studySession";
 import { api } from "@/lib/api";
 import { useChatStore } from "@/stores/chatStore";
 import { useQuizStore } from "@/stores/quizStore";
 import type {
+  Material,
   MistakeListData,
   MistakeExportData,
   ReviewMistake,
@@ -23,9 +26,14 @@ import { ReviewExportPanel } from "@/components/review/ReviewExportPanel";
 import { emptySummary } from "@/components/review/reviewUtils";
 import styles from "./review-workbench.module.css";
 
-export function ReviewWorkbench() {
+export function ReviewWorkbench({
+  materials = [],
+}: {
+  materials?: Material[];
+}) {
+  const [studying, setStudying] = useState<ReviewMistake | null>(null);
   const { setMode } = useChatStore();
-  const { setGenerating, setQuestions } = useQuizStore();
+  const { questions, scores, setGenerating, setQuestions } = useQuizStore();
   const [mistakeData, setMistakeData] = useState<MistakeListData>({
     mistakes: [],
     total: 0,
@@ -39,9 +47,7 @@ export function ReviewWorkbench() {
   const [concept, setConcept] = useState("");
   const [sort, setSort] = useState("priority");
   const [loading, setLoading] = useState(true);
-  const [savingAction, setSavingAction] = useState<
-    "correction" | "mastered" | "cancelMastered" | null
-  >(null);
+
   const [savingMistakeId, setSavingMistakeId] = useState<string | null>(null);
   const [startingDailyReview, setStartingDailyReview] = useState(false);
   const [explainingMistakeId, setExplainingMistakeId] = useState<string | null>(
@@ -54,6 +60,7 @@ export function ReviewWorkbench() {
   const [error, setError] = useState<string | null>(null);
   const [dailyMistakes, setDailyMistakes] = useState<ReviewMistake[]>([]);
   const [studyPlanOpen, setStudyPlanOpen] = useState(false);
+  const [diagnosticExamDate] = useState(readExamDate);
   const [studyPlanLoading, setStudyPlanLoading] = useState(false);
   const [studyPlanError, setStudyPlanError] = useState<string | null>(null);
   const [studyPlan, setStudyPlan] = useState<StudyPlanData | null>(null);
@@ -162,13 +169,14 @@ export function ReviewWorkbench() {
 
   async function saveCorrection(mistake: ReviewMistake, note: string) {
     const requestId = ++savingRequestId.current;
-    setSavingAction("correction");
     setSavingMistakeId(mistake.id);
     setActionFeedback(null);
     try {
       const updated = await api.review.updateMistake(mistake.id, {
         correction_note: note,
-        status: "corrected",
+        ...(mistake.status === "unreviewed"
+          ? { status: "corrected" as const }
+          : {}),
       });
       await updateMistake(mistake.id, updated);
       if (savingRequestId.current === requestId) {
@@ -185,70 +193,16 @@ export function ReviewWorkbench() {
       return false;
     } finally {
       if (savingRequestId.current === requestId) {
-        setSavingAction(null);
         setSavingMistakeId(null);
       }
     }
   }
 
-  async function markMastered(mistake: ReviewMistake) {
-    const requestId = ++savingRequestId.current;
-    setSavingAction("mastered");
-    setSavingMistakeId(mistake.id);
+  function startStudy(mistake: ReviewMistake) {
     setActionFeedback(null);
-    try {
-      const updated = await api.review.updateMistake(mistake.id, {
-        mastered: true,
-      });
-      await updateMistake(mistake.id, updated);
-      if (savingRequestId.current === requestId) {
-        setActionFeedback({ tone: "success", text: "已标记为掌握。" });
-      }
-      return true;
-    } catch (err) {
-      if (savingRequestId.current === requestId) {
-        setActionFeedback({
-          tone: "error",
-          text:
-            err instanceof Error ? err.message : "更新掌握状态失败，请重试。",
-        });
-      }
-      return false;
-    } finally {
-      if (savingRequestId.current === requestId) {
-        setSavingAction(null);
-        setSavingMistakeId(null);
-      }
-    }
-  }
-
-  async function cancelMastered(mistake: ReviewMistake) {
-    const requestId = ++savingRequestId.current;
-    setSavingAction("cancelMastered");
-    setSavingMistakeId(mistake.id);
-    setActionFeedback(null);
-    try {
-      const updated = await api.review.updateMistake(mistake.id, {
-        mastered: false,
-      });
-      await updateMistake(mistake.id, updated);
-      if (savingRequestId.current === requestId) {
-        setActionFeedback({ tone: "success", text: "已恢复为待复习。" });
-      }
-    } catch (err) {
-      if (savingRequestId.current === requestId) {
-        setActionFeedback({
-          tone: "error",
-          text:
-            err instanceof Error ? err.message : "更新掌握状态失败，请重试。",
-        });
-      }
-    } finally {
-      if (savingRequestId.current === requestId) {
-        setSavingAction(null);
-        setSavingMistakeId(null);
-      }
-    }
+    setSelectedId(mistake.id);
+    setDailyMistakes([]);
+    setStudying(mistake);
   }
 
   async function retestConcept(nextConcept: string) {
@@ -355,6 +309,27 @@ export function ReviewWorkbench() {
     }
   }
 
+  if (studying) {
+    const diagnostic = questions.find(
+      (question) =>
+        question.id === studying.question_id &&
+        scores[question.id]?.mistake_id === studying.id,
+    );
+    return (
+      <MistakeStudy
+        item={studying}
+        review={studying}
+        citations={diagnostic?.citations}
+        materials={materials}
+        exitLabel="返回错题复习"
+        onExit={() => {
+          setStudying(null);
+          void loadReviewData();
+        }}
+      />
+    );
+  }
+
   return (
     <div
       className={`review-workbench flex-1 overflow-y-auto ${styles.workbench}`}
@@ -364,7 +339,7 @@ export function ReviewWorkbench() {
           <div>
             <span className={styles.sectionLabel}>复习档案</span>
             <h2>错题复习</h2>
-            <p>回看容易混淆的知识点，写下订正，再检验是否真正掌握。</p>
+            <p>核对可能错因，按课件页码复习，再用新题确认掌握。</p>
           </div>
           <span className={styles.introCount}>
             当前匹配 {mistakeData.total} 道错题
@@ -397,11 +372,10 @@ export function ReviewWorkbench() {
         {dailyMistakes.length > 0 && (
           <DailyReviewFlow
             mistakes={dailyMistakes}
-            savingAction={savingAction}
             savingMistakeId={savingMistakeId}
             onClose={() => setDailyMistakes([])}
             onSaveCorrection={saveCorrection}
-            onMarkMastered={markMastered}
+            onStartStudy={startStudy}
           />
         )}
 
@@ -445,7 +419,8 @@ export function ReviewWorkbench() {
               loading={loading}
               hasFilters={hasReviewFilters}
               onSelect={(mistake) => setSelectedId(mistake.id)}
-              onRetestConcept={retestConcept}
+              onStartStudy={startStudy}
+              saving={!!savingMistakeId}
             />
             <div className={styles.support}>
               <WeakConceptList
@@ -464,13 +439,10 @@ export function ReviewWorkbench() {
           <div className={styles.detailColumn}>
             <MistakeDetailPanel
               mistake={selectedMistake}
-              savingAction={savingAction}
               savingMistakeId={savingMistakeId}
               explainingMistakeId={explainingMistakeId}
               onSaveCorrection={saveCorrection}
-              onMarkMastered={markMastered}
-              onCancelMastered={cancelMastered}
-              onRetestConcept={retestConcept}
+              onStartStudy={startStudy}
               onSimilarQuiz={createSimilarQuiz}
               onExplain={explainMistake}
             />
@@ -479,6 +451,7 @@ export function ReviewWorkbench() {
       </div>
       <StudyPlanDialog
         open={studyPlanOpen}
+        initialExamDate={diagnosticExamDate}
         loading={studyPlanLoading}
         plan={studyPlan}
         error={studyPlanError}

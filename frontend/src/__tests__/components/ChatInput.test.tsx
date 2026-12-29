@@ -24,12 +24,12 @@ describe("ChatInput", () => {
   it("renders text input and send button", () => {
     render(<ChatInput />);
     expect(screen.getByPlaceholderText(/输入你的问题/)).toBeInTheDocument();
-    expect(screen.getByRole("button")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "发送" })).toBeInTheDocument();
   });
 
   it("send button is disabled when input is empty", () => {
     render(<ChatInput />);
-    const button = screen.getByRole("button");
+    const button = screen.getByRole("button", { name: "发送" });
     expect(button).toBeDisabled();
   });
 

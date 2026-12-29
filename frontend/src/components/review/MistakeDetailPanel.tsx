@@ -7,47 +7,47 @@ import {
   REVIEW_STATUS_LABELS,
 } from "@/components/review/reviewUtils";
 import {
-  CheckCircle2,
+  BookOpenCheck,
   FileText,
   ListChecks,
   LoaderCircle,
   Save,
-  RotateCcw,
 } from "lucide-react";
+
+const historyLabels: Record<string, string> = {
+  diagnosed_wrong: "诊断答错",
+  error_cause_corrected: "已修正可能错因",
+  task_ready: "已生成复习任务",
+  task_refused: "复习依据不足",
+  retest_ready: "已生成复测题",
+  retest_refused: "新题依据不足",
+  needs_review: "复测未通过",
+  ...REVIEW_STATUS_LABELS,
+};
 
 interface MistakeDetailPanelProps {
   mistake: ReviewMistake | null;
-  savingAction: "correction" | "mastered" | "cancelMastered" | null;
   savingMistakeId: string | null;
   explainingMistakeId: string | null;
   onSaveCorrection: (mistake: ReviewMistake, note: string) => void;
-  onMarkMastered: (mistake: ReviewMistake) => void;
-  onCancelMastered: (mistake: ReviewMistake) => void;
-  onRetestConcept: (concept: string) => void;
+  onStartStudy: (mistake: ReviewMistake) => void;
   onSimilarQuiz: (mistake: ReviewMistake) => void;
   onExplain: (mistake: ReviewMistake) => void;
 }
 
 export function MistakeDetailPanel({
   mistake,
-  savingAction,
   savingMistakeId,
   explainingMistakeId,
   onSaveCorrection,
-  onMarkMastered,
-  onCancelMastered,
-  onRetestConcept,
+  onStartStudy,
   onSimilarQuiz,
   onExplain,
 }: MistakeDetailPanelProps) {
   const [note, setNote] = useState("");
-  const saving = savingAction !== null;
+  const saving = savingMistakeId !== null;
   const explaining = explainingMistakeId !== null;
   const savingThisMistake = saving && savingMistakeId === mistake?.id;
-  const savingCorrection = savingThisMistake && savingAction === "correction";
-  const savingMastered = savingThisMistake && savingAction === "mastered";
-  const savingCancelMastered =
-    savingThisMistake && savingAction === "cancelMastered";
   const explainingThisMistake =
     explaining && explainingMistakeId === mistake?.id;
 
@@ -120,6 +120,21 @@ export function MistakeDetailPanel({
         />
       </div>
 
+      {mistake.status !== "mastered" && (
+        <div className="mistake-study-entry">
+          <p>可能错因 · {mistake.error_cause_category || "待确认"}</p>
+          <button
+            type="button"
+            onClick={() => onStartStudy(mistake)}
+            disabled={saving}
+            className="review-primary-button inline-flex items-center gap-2 px-3 py-2"
+          >
+            <BookOpenCheck size={16} aria-hidden="true" />
+            定向复习与复测
+          </button>
+        </div>
+      )}
+
       <section className="mistake-explanation-block space-y-2 p-3 text-sm">
         <h3 className="font-medium" style={{ color: "var(--color-ink)" }}>
           解析
@@ -156,57 +171,18 @@ export function MistakeDetailPanel({
             type="button"
             onClick={() => onSaveCorrection(mistake, note)}
             disabled={saving}
-            aria-busy={savingCorrection}
+            aria-busy={savingThisMistake}
             className="review-primary-button mistake-detail-action flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
           >
-            {savingCorrection ? (
+            {savingThisMistake ? (
               <LoaderCircle size={15} className="animate-spin" />
             ) : (
               <Save size={15} />
             )}
-            {savingCorrection ? "正在保存…" : "保存订正"}
+            {savingThisMistake ? "正在保存…" : "保存订正"}
           </button>
-          {mistake.status === "mastered" ? (
-            <button
-              type="button"
-              onClick={() => onCancelMastered(mistake)}
-              disabled={saving}
-              aria-busy={savingCancelMastered}
-              className="review-secondary-button mistake-detail-action flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
-            >
-              {savingCancelMastered ? (
-                <LoaderCircle size={15} className="animate-spin" />
-              ) : (
-                <RotateCcw size={15} />
-              )}
-              {savingCancelMastered ? "正在更新…" : "取消掌握"}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onMarkMastered(mistake)}
-              disabled={saving}
-              aria-busy={savingMastered}
-              className="review-secondary-button mistake-detail-action flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
-            >
-              {savingMastered ? (
-                <LoaderCircle size={15} className="animate-spin" />
-              ) : (
-                <CheckCircle2 size={15} />
-              )}
-              {savingMastered ? "正在更新…" : "标记已掌握"}
-            </button>
-          )}
         </div>
         <div className="mistake-detail-utility-actions flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => onRetestConcept(mistake.concept)}
-            disabled={saving}
-            className="review-secondary-button mistake-detail-action mistake-detail-utility-action px-3 py-2 text-sm font-medium"
-          >
-            针对知识点再测
-          </button>
           <button
             type="button"
             onClick={() => onSimilarQuiz(mistake)}
@@ -230,13 +206,7 @@ export function MistakeDetailPanel({
         </div>
         {(savingThisMistake || explainingThisMistake) && (
           <span className="mistake-detail-operation-status" role="status">
-            {savingCorrection
-              ? "正在保存订正笔记…"
-              : savingMastered
-                ? "正在更新掌握状态…"
-                : savingCancelMastered
-                  ? "正在恢复待复习状态…"
-                  : "正在整理错因分析…"}
+            {savingThisMistake ? "正在保存订正笔记…" : "正在整理错因分析…"}
           </span>
         )}
       </div>
@@ -248,9 +218,6 @@ export function MistakeDetailPanel({
         </p>
         <p>上次错误：{formatDateTime(mistake.last_wrong_at)}</p>
         <p>下次复习：{formatDateTime(mistake.next_review_at)}</p>
-        {mistake.source_chunk_ids.length > 0 && (
-          <p>片段：{mistake.source_chunk_ids.join(", ")}</p>
-        )}
       </section>
 
       <section className="mistake-history-block space-y-2 p-3 text-xs">
@@ -266,7 +233,7 @@ export function MistakeDetailPanel({
           <ul className="space-y-1">
             {mistake.review_history.map((item, index) => (
               <li key={`${String(item.event)}-${index}`}>
-                {String(item.event ?? "updated")} ·{" "}
+                {historyLabels[String(item.event)] ?? "更新记录"} ·{" "}
                 {formatDateTime(String(item.at ?? ""))}
               </li>
             ))}

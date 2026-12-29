@@ -20,7 +20,7 @@ interface ChatState {
 export const useChatStore = create<ChatState>((set) => ({
   messages: [],
   conversationId: null,
-  mode: "ask",
+  mode: "home",
   isStreaming: false,
   materialScope: [],
   addMessage: (msg) =>
