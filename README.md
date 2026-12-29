@@ -185,3 +185,68 @@ docker compose config
 | MinIO Console | `http://localhost:9001` |
 
 端口和开发凭证可通过根目录 `.env` 覆盖。`POSTGRES_ADMIN_*` 只用于容器初始化，`POSTGRES_APP_PASSWORD` 对应后端 `DATABASE_URL` 中的应用密码。MinIO root 身份只供 bootstrap 使用；后端和真实对象存储测试只使用低权限 S3 应用身份，所有本地占位值都必须在启动前替换，不能用于公开部署。
+
+
+## 阶段 5 可部署 Demo
+
+**一句话定位**：这是一个把课程资料变成考前诊断、定向复习任务和新题复测的自适应复习引擎，每个结论都能回到课件页码核验。
+
+`demo/` 是不依赖 Docker、Node.js、PostgreSQL、Redis、MinIO 或第三方 Python 包的部署包。它使用 Python 标准库服务页面和 API，内置操作系统原理的 20 道诊断题与 15 个课件种子块，支持诊断答错、可能错因、页码证据、定向复习、新题复测、掌握状态更新、评测报告、引用问答、无依据拒答和样例重置。
+
+```mermaid
+flowchart LR
+  HR[HR / 新访客] --> UI[demo 单页界面]
+  UI --> API[Python 标准库 HTTP 服务]
+  API --> DATA[JSON 诊断题 / 轨迹 / 15 个课件块]
+  API --> RRF[BM25 + TF-IDF RRF]
+  RRF --> CIT[页码引用与无依据拒答]
+  API -. 可选 MODELSCOPE_TOKEN .-> MODEL[魔搭 Qwen/Qwen3.8-27B]
+  API --> STATE[runtime/state.json]
+  API --> TUNNEL[cloudflared quick tunnel HTTPS]
+```
+
+### 评测指标
+
+阶段 2 评测只覆盖操作系统原理和 40 条冻结检索样本。下表与 `eval/REPORT.md` 一致。
+
+| 指标 | 实测值 | 门槛 / 说明 |
+|---|---:|---|
+| Recall@5 | 32/32 = 1.0000 | ≥ 0.85，通过 |
+| MRR@5 | 0.9219 | ≥ 0.75，通过 |
+| 引用页码准确率@5 | 32/32 = 1.0000 | ≥ 0.90，通过 |
+| 无依据问题正确拒答 | 7/8 | 达到门槛 |
+| 可答样本误拒 | 6 条 | 保留风险 |
+| 自适应任务命中 | 10/10 | 固定样例状态机验证，非在线生成质量 |
+
+答案有据且正确、诊断题人工合格率没有在阶段 2 重新测量。小样本结果只支持作品集演示，不支持跨课程可靠性宣传。
+
+### Demo 本地运行
+
+```bash
+python3 demo/serve.py
+# 浏览器打开 http://127.0.0.1:8787
+# 健康检查
+curl http://127.0.0.1:8787/health/live
+```
+
+部署到 Altare 时运行 `bash demo/deploy.sh`。脚本使用 tmux 或 nohup 保活，`watchdog.sh` 做健康检查和重启，隧道选免注册的 cloudflared quick tunnel。没有 `MODELSCOPE_TOKEN` 时页面会明确标为检索摘录模式，不会把摘录冒充生成答案。详细差异和 HR 路径见 [`demo/README.md`](demo/README.md)。
+
+**Demo 链接**：`https://separate-quebec-sampling-journals.trycloudflare.com`（占位）。
+
+### 测试分类
+
+- 后端单元与 API 测试：`backend/tests/`，覆盖认证、课程、检索、测验、复习和阶段 3 自适应接口。
+- 评测脚本：`python3 eval/run_eval.py`、`python3 eval/run_adaptive_trajectories.py`。
+- 前端组件测试：`cd frontend && npm test`。
+- 前端静态门禁：`npm run typecheck`、`npm run lint`、`npm run build`。
+- Demo 自测：`demo/SELFTEST.md`，包含 HTTP API 全流程和问答拒答验证。
+
+### AI 工具痕迹清单（只列清单，不删除）
+
+以下目录或文件属于协作、生成或会话记录痕迹，本阶段只登记，不做删除。删除需 Felix 批准。
+
+- `.claude/`、`.codex/`、`.agents/`、`.openclaw/`、`.clawhub/`
+- `.superpowers/`、`skills/`、`memory/`
+- `.playwright-mcp/`
+- `CLAUDE.md`、`SESSION_HANDOFF.md`
+- `frontend/DESIGN.md` 及历史交接、评审和截图资产
