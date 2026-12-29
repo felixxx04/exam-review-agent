@@ -1,0 +1,92 @@
+[
+  {
+    "course": "操作系统原理",
+    "source": "4-进程通信与进程同步.pptx",
+    "slides": "1-5",
+    "text": "《计算机操作系统实验指导》\n王红玲褚晓敏\n第4章 进程通信与进程同步\n内容\nLinux进程通信机制介绍\n实验4.1 进程通信实验\nLinux进程同步介绍\n实验4.2 进程同步实验\nLinux IPC简介（1）\n管道（Pipe）及有名管道（named pipe）：最古老的进程间通信方式，通过管道文件，将读进程和写进程连接在一起，实现两个进程之间的通信\n无名管道：有亲缘关系的父子进程或兄弟进程间的通信\n有名管道：允许无亲缘关系的任意两个进程间进行通信\n消息队列（报文队列）：消息队列是消息的链接表。有足够权限的进程可以向队列中添加消息，被赋予读权限的进程则可以读走队列中的消息。\n消息队列克服了信号承载信息量少，管道只能承载无格式字节流以及缓冲区大小受限等缺点\nSystem V消息队列、Posix消息队列\n共享内存：使得多个进程可以访问同一块内存空间，是最快的IPC形式\n往往与其它通信机制，如信号量结合使用，来达到进程间的同步及互斥\nPOSIX共享内存、System V共享内存\nLinux IPC简介（2）\n信号量（semaphore）：主要作为进程间以及同一进程不同线程之间的同步手段\nPOSIX信号量和System V信号量\n套接字（Socket）：更为一般的进程间通信机制，可用于不同机器之间的进程间通信。Linux支持多种类型的套接字。\n信号（Signal）：信号是比较复杂的通信方式，用于通知接受进程有某种事件发生（软中断）\n除用于进程间通信外，进程还可以发送信号给进程本身\n支持Unix早期信号语义函数sigal()和符合Posix.1标准的信号函数sigaction()"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "4-进程通信与进程同步.pptx",
+    "slides": "6-8",
+    "text": "共享内存\n允许两个不相关的进程访问同一个逻辑内存。不同进程之间共享的内存通常安排为同一段物理内存。\n进程可以将同一段共享内存连接到它们自己的地址空间中，所有进程都可以访问共享内存中的地址。\n优点：\n①使用方便，函数的接口简单；\n②数据的共享是直接访问内存，加快了程序的效率；\n③不要求通信的进程有一定的父子关系\n缺点：\n共享内存没有提供同步的机制，需要借助其他的手段（信号量）来进行进程间的同步\nSystem V共享内存操作函数\n#include <sys/shm.h>\n创建共享内存\nint shmget(key_t key, size_t size, int shmflg);\n把共享内存连接到当前进程的地址空间\nvoid *shmat(int shm_id, const void *shm_addr, int shmflg);\n将共享内存从当前进程中分离\nint shmdt(const void *shmaddr);\n控制共享内存\nint shmctl(int shm_id, int command, struct shmid_ds *buf);\nSystem V消息队列（1）\n消息队列是由一条由消息连接而成的链表，是消息的链式队列，它保存在内核中，通过消息队列的引用标识符来访问。\n信息被放置在一个预定义的消息结构中，进程生成的消息指明了该消息的类型，并把它放入一个由系统负责维护的消息队列中去。\n访问消息队列的进程可以根据消息的类型，有选择地从队列中遵照FIFO原则读取特定类型的消息。"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "4-进程通信与进程同步.pptx",
+    "slides": "9-11",
+    "text": "System V消息队列（2）\n#include <sys/types.h>\n# include <sys/ipc.h>\n# include <sys/msg.h>\n#include <sys/ipc.h>\nkey_t ftok(const char *pathname, int proj_id);  //根据关键字生成标识符\nint msgget(ket_t key, int msgflg);  //打开或创建消息队列\nint msgsnd(int msqid, struct msgbuf * msgp, size_t msgsz, int msgflg);//发送消息\nint msgrcv(int msqid, struct msgbuf * msgq, size_t msgsz, long msgtype, int msgflg);//接收消息\nint msgctl ( int msgqid, int cmd, struct msqid_ds *buf ); //消息队列的属性控制\n实验4.1 实验目的和实验内容\n实验目的\n（1）理解进程间通信的概念和方法。\n（2）掌握常用的Linux 进程间通信的方法。\n实验内容\n（1）编写C程序，使用Linux中的IPC机制，完成 “石头、剪子、布”的游戏。\n（2）修改上述程序，使之能够在网络上运行该游戏。"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "4-进程通信与进程同步.pptx",
+    "slides": "12-15",
+    "text": "实验4.1 实验指导（1）\n可以创建三个进程：一个进程为裁判进程，另外两个进程为选手进程。可将“石头、剪子、布”这三招定义为三个整型值，胜负关系为：石头>剪子>布>石头。\n选手进程按照某种策略（例如，随机产生）出招，交给裁判进程判断大小。裁判进程将对手的出招和胜负结果通知选手。比赛可以采取多盘（如100盘）定胜负，由裁判宣布最后结果。每次出招由裁判限定时间，超时判负。\n每盘结果可以存放在文件或其他数据结构中。比赛结束，可以打印每盘的胜负情况和总的结果。\n实验4.1 实验指导（2）\n具体的实验步骤包括：\n设计表示“石头、剪子、布”的数据结构，以及它们之间的大小规则；\n设计比赛结果的存放方式；\n选择IPC的方法；\n根据你所选择的IPC方法，创建对应的IPC资源；\n完成选手进程；\n完成裁判进程。\n实验4.1 实验指导（3）\n使用随机数函数rand()模拟出拳信息\n使用时间作为种子\nsrand()\n时间需要岔开，否则产生的随机数会相同\nsrand((unsigned)time(0) * 3000 );\nsrand((unsigned)time(NULL)* i );\n管理消息队列命令\nipcs –q    \t\t//查看消息队列\nipcrm –q   \t\t//删除消息队列\n实验4.1 实验指导4\n针对实验内容（1）\n可以采用多种IPC机制，如管道、消息队列、共享内存\n在编写程序时，有两种模式\n编写1个C程序，然后在该程序中创建2个子进程，分别模拟裁判和2个选手，运行时只需1个shell\n编写3个C程序，分别模拟裁判和2个选手，运行时可打开3个shell同时运行\n针对实验内容（2），可以使用socket()编程，编写三个C程序分别代表裁判和两个选手。"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "4-进程通信与进程同步.pptx",
+    "slides": "17-20",
+    "text": "Linux进程/线程同步简介\n互斥锁：保证资源独占\n自旋锁：与互斥量类似，但是等待自旋锁时，进程不会释放CPU，而是一直占用CPU。\n条件变量：等待和通知，一般与互斥锁合用\n读写锁：与互斥锁类似，不过读写锁允许更高的并行性\n记录锁（文件锁）：在读写锁的基础上进一步细分被锁对象的粒度\n信号量：条件变量的升级版\nLinux信号量机制\nPOSIX信号量\n有名信号量：\n基于内存的信号量\n常用于多线程间的同步，也可用于相关进程间的同步\n用于进行进程同步时，需要放在进程间的共享内存区中\n无名信号量：\n通过IPC名字进行进程间的同步\n特点是把信号量值保存在文件中\n既可用于线程，也可用于相关进程，甚至是不相关的进程\nSystem V信号量\n使用相对复杂\n在内核中维护\nPOSIX信号量操作函数\n#include<semaphore.h>\nSystem V信号量操作\n#include <sys/sem.h>\nint semget(key_t key, int num_sems, int sem_flags);\nint semctl(int sem_id, int sem_num, int cmd, union semun arg);\nint semop(int sem_id, struct sembuf *sops, size_t nsops);\n使用步骤：\n使用semget()函数创建或获取信号量。不同进程通过使用同一个信号量键值来获得同一个信号量。\n使用semctl()函数的SETVAL操作初始化信号量。\n使用semop()函数进行信号量的PV操作，这是实现进程同步或互斥的核心工作。\n如果不需要信号量，则从系统中删除它，此时使用shmctl()函数的IPC_RMID操作。"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "4-进程通信与进程同步.pptx",
+    "slides": "22-25",
+    "text": "实验4.2 实验目的\n加强对进程同步和互斥的理解，学会使用信号量解决资源共享问题。\n熟悉Linux 进程同步原语。\n掌握信号量wait/signal 原语的使用方法，理解信号量的定义、赋初值及wait/signal操作\n实验4.2 实验内容\n编写程序，使用Linux操作系统中的信号量机制模拟实现生产者-消费者问题。设有一个生产者和一个消费者，缓冲区可以存放产品，生产者不断生成产品放入缓冲区，消费者不断从缓冲区中取出产品，消费产品。\n实验4.2 实验指导（1）\n示例代码设计：\n使用两个线程来模拟生产者和消费者\n使用pthread库提供的线程操作，需要包含头文件pthread.h\n使用POSIX的无名信号量机制，需要包含头文件semaphore.h\n实验4.2 实验指导（2）\n向缓冲区写产品\nbuffer=(char *)malloc(MAX);\t//给缓冲区分配内存空间\nfgets(buffer,MAX,stdin);\t//输入产品至缓冲区\n从缓冲区读产品\nprintf(\"read product from buffer:%s\",buffer); //从缓冲区中取出产品\nmemset(buffer,0,MAX);\t\t           //清空缓冲区\n线程创建、等待线程结束\nret=pthread_create(&id_producer,NULL,producer,NULL);  //创建生产者线程\nret=pthread_create(&id_consumer,NULL,consumer,NULL);  //创建消费者线程\npthread_join(id_producer,NULL);\t//等待生产者线程结束\npthread_join(id_consumer,NULL);\t//等待消费者线程结束"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "4-进程通信与进程同步.pptx",
+    "slides": "26-26",
+    "text": "实验4.2  实验结果\n注意：pthread库并非Linux操作系统的默认库，编译时需加上-lpthread选项，以调用该链接库\ngcc *.c –lpthread"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "5-内存管理.pptx",
+    "slides": "2-6",
+    "text": "内容\nLinux内存管理简介\n内存操作函数简介\n实验5.1 动态分区分配方式的模拟\n实验5.2 页面置换算法的模拟\nLinux 内存管理简介\n物理内存管理器：负责物理内存的分配与回收，以页为单位实施管理，目的是提高性能，减少碎片。\n虚拟内存管理器：它在物理内存管理器的基础上，通过页目录、页表和交换机制，为系统中的每个进程模拟了一个大小为4G的虚拟地址空间。\n内核内存管理器：负责内核中小内存的分配和回收。\n内核虚拟内存管理器：为了满足内核对大内存的需求，利用虚拟内存管理的思想，在内核虚拟地址空间实现内核虚拟内存管理。\n用户空间内存管理器：负责进程用户态虚拟内存的动态分配和回收，它管理的内存在进程的堆中。\n内存操作函数\n1. 内存分配函数\nalloc()、calloc()、malloc()和relloc()\n2. 内存映射函数\nmmap()\n3. 取消映射函数\nmunmap()\n4. 释放内存函数\nfree()\n5. 取得内存分页大小\ngetpagesize()\n实验5.1 动态分区分配方式模拟\n实验目的\n（1）掌握动态分区分配方式使用的数据结构和分配算法\n（2）进一步加深对动态分区分配管理方式及其实现过程的理解\n实验内容\n编写C语言程序，模拟实现首次/最佳/最坏适应算法的内存块分配和回收，要求每次分配和回收后显示出空闲分区和已分配分区的情况。假设初始状态下，可用的内存空间为640KB。\n实验5.1 实验指导\n数据结构设计\n已分配分区表、空闲分区表\n分配算法设计\n首次适应、最佳适应、最差适应分配算法\n根据分配算法决定空闲分区表的排序\n回收算法设计\n考虑回收区所属的四种情况，有上空分区无下空分区、无上空分区有下空分区、上下分区都为空分区，上下都无空分区，根据情况来决定回收区的处理。"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "5-内存管理.pptx",
+    "slides": "7-11",
+    "text": "实验5.1 实验结果\n假设下列作业请求序列\n（1）作业1 申请130 KB\n（2）作业2 申请60 KB\n（3）作业3 申请100 KB\n（4）作业2 释放60 KB\n（5）作业3 释放100 KB\n（6）作业1 释放130 KB\n实验5.2 页面置换算法模拟\n实验目的\n（1）理解虚拟内存管理的原理和技术\n（2）掌握请求分页存储管理的常用理论——页面置换算法\n（3）理解请求分页中的按需调页机制\n实验内容\n设计一个虚拟存储区和内存工作区，并使用下述常用页面置换算法计算访问命中率。\n（1）先进先出算法（FIFO）\n（2）最近最少使用算法（LRU）\n（3）最优置换算法（OPT）\n实验5.2 实验要求\n（1）通过随机数产生一个指令序列，共320条指令。\n（2）将指令序列转换成页面序列。\n①页面大小为1KB；\n②用户内存容量为4~32页；\n③用户虚存容量为32KB。\n④在用户虚存中，按每页存放10条指令排列虚存地址，即320条指令存在32个页面中。\n（3）计算并输出不同置换算法在不同内存容量下的命中率。命中率计算公式为：\n命中率 = 1 – 页面失效次数 / 页面总数\n实验5.2 实验指导\n（1）使用随机函数srand()和rand()随机产生指令序列\n①50%的指令是顺序执行的\n②25%的指令是均匀分布在前地址部分\n③25%的指令是均匀分布在后地址部分\n（2）将指令序列变换成相应的页面序列\n（3）设计页面类型、页面控制结构等数据结构\n（4）计算使用指定页面置换算法时的命中率\n实验5.2 实验结果\n当内存页面比较少的时候，访问命中率不高\n随着内存页面的增多，访问命中率开始提高"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "实验2：进程控制与进程调度.pptx",
+    "slides": "1-5",
+    "text": "《计算机操作系统实验指导》\n张茂清\n第3章 进程控制和进程调度\n内容\nLinux进程介绍\nLinux进程控制函数介绍\n实验2 进程的创建与执行\nLinux PCB\nC结构：task_struct\npid t_pid;                   /* process identifier */ long state;                  /* state of the process */ unsigned int time_slice      /* scheduling information */ struct task_struct *parent;  /* this process’s parent */ struct list_head children;   /* this process’s children */ struct files_struct *files;  /* list of open files */ struct mm_struct *mm;        /* address space of this process\n……\nLinux进程状态\n运行态（TASK_RUNNING）：进程准备运行，或正在运行\n可中断等待态（TASK_INTERRUPTIBLE）：进程等待特定事件\n不可中断等待态（TASK_UNINTERRUPTIBLE）：进程处于等待状态，但是此刻进程是不可中断的\n僵尸态（TASK_ZOMBIE）：进程已经停止运行，但在内存仍有结构(task_struct)\n停止态（TASK_STOPPED/ TASK_TRACED ）：进程暂停状态"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "实验2：进程控制与进程调度.pptx",
+    "slides": "6-9",
+    "text": "创建进程的系统调用\nLinux提供了三个创建进程的系统调用：\nfork()\n用于普通进程的创建，采用在需要的时候才复制的方式。\nvfork()\n完全共享的创建，共享同一资源。\nclone()\n由用户指定创建的方式。\n进程创建——fork ()（1）\nfork ()函数通过系统调用创建一个与原来进程几乎完全相同的进程\n两个进程可以做完全相同的事，\n根据初始参数或者传入的变量不同，两个进程也可以做不同的事。\n一个进程调用fork ()函数后，系统先给新的进程分配资源，例如存储数据和代码的空间。然后把原来的进程的所有值都复制到新的进程中，只有少数值与原来的进程的值不同,相当于克隆了一个自己。\nfork ()函数（2）\nfork()的一个奇妙之处就是它仅仅被调用一次，却能够有三种不同的返回值：    1）（>0）在父进程中，fork返回新创建子进程的进程ID；    2）（=0）在子进程中，fork返回0；    3）（<0）如果出现错误，fork返回一个负值；\n进程标识符管理\nint getpid();\t\t //取得当前进程的标识符（进程ID）。\nint getppid();\t      //取得当前进程的父进程ID。\nint getpgrp(); \t//取得当前进程的进程组标识符。\nint getpgid(int pid); \t//将当前进程的进程组标识符改为当前进程的进程ID，使其成为进程组首进程，并返回这一新的进程组标识符。"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "实验2：进程控制与进程调度.pptx",
+    "slides": "10-11",
+    "text": "加载新的进程映像——exec函数族（1）\n创建的进程往往希望它能执行新程序，在Linux中进程创建和加载新进程映像是分离操作的。\n在Linux中，当创建一个进程后，通常使用exec系列函数将子进程替换成新进程映像。\n注意：Linux中并不存在一个exec()的函数形式，exec指的是一组函数，一共有6个，分别是：\n#include <unistd.h>\nint execl(const char *path, const char *arg, ...);\nint execlp(const char *file, const char *arg, ...);\nint execle(const char *path, const char *arg, ..., char *const envp[]);\nint execve(const char *path, char *const argv[], char *const envp[]);\nwait()/waitpid()函数\n作用：父进程查询子进程状态\n#include <sys/types.h> #include <sys/wait.h>pid_t wait(int *status);\npid_t waitpid(pid_t pid, int *status, int options);\n进程一旦调用了wait()，就立即阻塞自己，由wait()自动分析是否当前进程的某个子进程已经退出，如果让它找到了这样一个已经变成僵尸态的子进程，wait ()就会收集这个子进程的信息，并把它彻底销毁后返回；如果没有找到这样一个子进程，wait ()就会一直阻塞在这里，直到有一个出现为止。"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "实验2：进程控制与进程调度.pptx",
+    "slides": "12-14",
+    "text": "实验2 进程的创建\n实验目的\n（1）加深对进程概念的理解，进一步认识并发执行的实质。\n（2）掌握Linux 操作系统中进程的创建和终止操作。\n（3）掌握在Linux 操作系统中创建子进程并加载新映像的操作。\n实验2 实验内容\n（1）编写一个C 程序，并使用系统调用fork()创建一个子进程。要求如下：\n①在子进程中分别输出当前进程为子进程的提示、当前进程的PID 和父进程的PID、根据用户输入确定当前进程的返回值、退出提示等信息。\n②在父进程中分别输出当前进程为父进程的提示、当前进程的PID 和子进程的PID、等待子进程退出后获得的返回值、退出提示等信息。\n（2）编写另一个C 程序，使用系统调用fork()以创建一个子进程，并使用这个子进程调用exec 函数族以执行系统命令ls。\n实验2 实验步骤\n（1）编写fork1程序代码\n/* fork1代码 */\n（2）采用gcc对fork1代码进行编译\n/* fork1编译截图 */\n（3）编写fork2程序代码\n/* fork2代码 */\n（4）采用gcc对fork2代码进行编译\n/* fork1编译截图 */"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "实验2：进程控制与进程调度.pptx",
+    "slides": "15-15",
+    "text": "fork1\n#include <unistd.h>\n#include <sys/types.h>\n#include <errno.h>\n#include <sys/wait.h>\n#include <stdlib.h>\nint main()\n{\npid_t childpid; /* variable to store the child's pid*/\nint retval;     /* user-provided return code for child process*/\nint status;     /* child's exit status for parent process*/\n/*create new process*/\nchildpid=fork();\nif(childpid>=0) /*fork succeeded*/\n{\nif (childpid==0) /*fork() return 0 to the child process*/\n{\nprintf(\"CHILD: I am the child process! \\n\");\nprintf(\"CHILD: Here's my PID: %d\\n\", getpid());\nprintf(\"CHILD: My parent's PID is: % d\\n\", getppid());\nprintf(\"CHILD: The value of fork return is: % d\\n\", childpid);\nprintf(\"CHILD: Sleep for 1 second...\\n\");\nsleep(1);\nprintf(\"CHILD: Enter an exit value (0~255): \");\nscanf(\"%d\",&retval);\nprintf(\"CHILD: Goodbye! \\n\");\nexit(retval); /*child exits with user-provided return code.*/\n}\nelse  /*fork() returns new pid to the parent process */\n{\nprintf(\"PARENT: I am the parent process! \\n\");\nprintf(\"PARENT: Here's my PID: %d\\n\", getpid());\nprintf(\"PARENT: The value of my child's PID is: %d\\n\", childpid);\nprintf(\"PARENT: I will now wait for my child to exit.\\n\");\nwait(&status); /* wait for child to exit,and store its status*/\nprintf(\"PARENT: Child's exit code is: %d\\n\", WEXITSTATUS(status));\nprintf(\"PARENT: Goodbye! \\n\");\nexit(0); /* parent exits */\n}\n}\nelse /* fork returns -1 on failure */\n{\nperror(\"fork error!\"); /*display error messsage*/\nexit(0);\n}\n}"
+  },
+  {
+    "course": "操作系统原理",
+    "source": "实验2：进程控制与进程调度.pptx",
+    "slides": "16-16",
+    "text": "fork2\n#include<stdio.h>\n#include<unistd.h>\n#include<sys/types.h>\nint main()\n{\npid_t  pid;\npid = fork(); /* 创建子进程 */\nif (pid < 0) { /* 创建失败 */\nfprintf(stderr, \"Fork Failed\");\nreturn 1;\n}\nelse if (pid == 0) { /* 子进程*/\nexeclp(“/bin/ls”,“ls”,NULL);  /* 装载子进程映像 ls 命令*/\n}\nelse { /* 父进程*/\nwait (NULL); /* 父进程等待子进程运行完毕 */\nprintf (\"Child Complete\");\n}\nreturn 0;\n}"
+  }
+]

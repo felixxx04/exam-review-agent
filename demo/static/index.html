@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="操作系统原理自适应复习引擎部署演示">
+  <title>期末复习，从一次诊断开始</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">研</span><div><strong>期末复习引擎</strong><small>操作系统原理</small></div></div>
+      <div class="top-actions"><span id="model-badge" class="status-pill">正在读取配置…</span><button id="reset-button" class="ghost-button">重置样例</button></div>
+    </header>
+    <main class="page-grid">
+      <section class="main-column">
+        <div id="home-hero" class="home-hero hidden">
+          <h1>期末复习，<span>从一次诊断开始。</span></h1>
+          <div class="action-row">
+            <button id="start-diagnostic" class="primary-button">开始诊断</button>
+            <span class="muted-copy">约 15 分钟 · 20 道题 · 可重置</span>
+          </div>
+          <p class="lede">用一份诊断卷找出薄弱知识点，再通过带页码的复习任务和新题复测确认掌握。</p>
+        </div>
+        <nav class="stepper" aria-label="复习路径">
+          <div class="step active" data-step="diagnostic"><span>01/03</span><b>识别薄弱点</b></div>
+          <div class="step-line"></div>
+          <div class="step" data-step="task"><span>02/03</span><b>修复</b></div>
+          <div class="step-line"></div>
+          <div class="step" data-step="retest"><span>03/03</span><b>验证</b></div>
+        </nav>
+        <div id="app" class="content-panel" aria-live="polite"><button id="load-state" class="secondary-button">重新加载</button></div>
+        <section class="assistant-panel assistant-secondary assistant-hidden" id="assistant-panel">
+          <div class="section-heading"><div><span class="eyebrow">辅助入口</span><h2><label for="ask-input">围绕课件提问</label></h2></div></div>
+          <p id="ask-mode" class="ask-mode"></p>
+          <form id="ask-form" class="ask-form">
+            <input id="ask-input" type="text" aria-describedby="ask-mode" maxlength="500" placeholder="例如：有名管道适合什么关系的进程？" autocomplete="off">
+            <button class="primary-button" type="submit">检索并回答</button>
+          </form>
+          <div id="ask-result" class="ask-result muted-copy" role="status">仅根据样例课件回答。没有足够依据时会拒答。</div>
+        </section>
+      </section>
+      <aside class="evidence-column">
+        <div class="evidence-card">
+          <div class="evidence-title"><span class="eyebrow">页注证据</span><span class="citation-count" id="citation-count">0 条</span></div>
+          <div id="evidence-panel" class="evidence-empty">答错后，这里会展示对应课件文件、页码和摘录。</div>
+        </div>
+        <div class="course-card">
+          <span class="eyebrow">课程范围</span>
+          <dl><div><dt>课程</dt><dd>操作系统原理</dd></div><div><dt>课件</dt><dd>课程资料</dd></div><div><dt>诊断题</dt><dd>20 道</dd></div></dl>
+          <button id="report-button" class="secondary-button">查看评测报告</button>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <p>演示版使用预置课程资料和轻量检索，页码引用以样例课件为准。未配置生成模型时仅展示检索摘录。</p>
+      <p class="footer-links"><a href="/report.html" target="_blank" rel="noreferrer">评测报告页</a></p>
+    </footer>
+  </div>
+  <dialog id="report-dialog" class="report-dialog" aria-labelledby="report-title"><div class="dialog-head"><div><span class="eyebrow">阶段 2 / 3 评测</span><h2 id="report-title">指标与边界</h2></div><button id="close-report" class="icon-button" aria-label="关闭评测报告">×</button></div><div id="report-content"></div></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

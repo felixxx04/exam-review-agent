@@ -1,0 +1,286 @@
+(() => {
+  const app = document.querySelector('#app');
+  const evidencePanel = document.querySelector('#evidence-panel');
+  const citationCount = document.querySelector('#citation-count');
+  const askForm = document.querySelector('#ask-form');
+  const askInput = document.querySelector('#ask-input');
+  const askResult = document.querySelector('#ask-result');
+  const resetButton = document.querySelector('#reset-button');
+  const reportButton = document.querySelector('#report-button');
+  const reportDialog = document.querySelector('#report-dialog');
+  const reportContent = document.querySelector('#report-content');
+  const closeReport = document.querySelector('#close-report');
+  const homeHero = document.querySelector('#home-hero');
+  const assistantPanel = document.querySelector('#assistant-panel');
+  const modelBadge = document.querySelector('#model-badge');
+  const toast = document.querySelector('#toast');
+  let state = null;
+  const askMode = document.querySelector('#ask-mode');
+  const askHint = askResult.textContent;
+  let pending = false;
+  let toastTimer = null;
+
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  })[char]);
+  const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const api = async (path, options = {}) => {
+    const response = await fetch(path, {
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+      signal: AbortSignal.timeout(25000),
+      ...options,
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `请求失败 ${response.status}`);
+    return data;
+  };
+  const post = (path, payload = {}) => api(path, { method: 'POST', body: JSON.stringify(payload) });
+  const stateFrom = (response) => response?.state || response;
+  const showToast = (message) => {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  };
+  // One request at a time, including keyboard submits and duplicate reset buttons.
+  async function runAction(button, loadingText, action, errorTarget = toast) {
+    if (pending) return;
+    pending = true;
+    const idleText = button.textContent;
+    const controls = document.querySelectorAll('.app-shell button:enabled, .app-shell input:enabled');
+    controls.forEach((control) => { control.disabled = true; });
+    button.setAttribute('aria-busy', 'true');
+    button.textContent = loadingText;
+    try {
+      await action();
+    } catch (error) {
+      const message = error.message === 'no_seeded_task'
+        ? '这题还没有预置复习任务，可以继续下一题。'
+        : '请求未完成，请重试。';
+      if (errorTarget === toast) showToast(message);
+      else errorTarget.textContent = message;
+    } finally {
+      button.textContent = idleText;
+      button.removeAttribute('aria-busy');
+      controls.forEach((control) => { control.disabled = false; });
+      pending = false;
+    }
+  }
+  function changeState(button, path, payload, loadingText, success) {
+    return runAction(button, loadingText, async () => {
+      const result = await post(path, payload);
+      state = stateFrom(result);
+      if (path === '/api/reset') {
+        askForm.reset();
+        askResult.textContent = askHint;
+      }
+      render();
+      if (success) showToast(typeof success === 'function' ? success(result) : success);
+    });
+  }
+  function bindStep(selector, path, loadingText, success) {
+    const button = document.querySelector(selector);
+    button.addEventListener('click', () => changeState(button, path, {}, loadingText, success));
+  }
+  function bindAnswer(formId, name, path, payload, success) {
+    const form = document.querySelector(formId);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (pending) return;
+      const answer = new FormData(form).get(name)?.trim();
+      if (!answer) { showToast('先选择或输入一个答案'); return; }
+      changeState(form.querySelector('[type="submit"]'), path, { ...payload, answer }, '提交中…', success);
+    });
+  }
+  const formatSlides = (slides) => {
+    const [start, end] = String(slides ?? '').split(/[-–]/);
+    return end && start !== end ? `页码范围 ${start}–${end}` : `第 ${start} 页`;
+  };
+  const highlightKeywords = (value, keywords = []) => {
+    const terms = [...new Set([
+      ...keywords,
+      '无名管道', '有名管道', '共享内存', '信号量', '自旋锁', '互斥锁', '条件变量',
+      '消息队列', 'pthread_join', '僵尸态', '停止态', '父进程', '子进程', '同步'
+    ])].filter(Boolean).sort((a, b) => b.length - a.length);
+    let output = escapeHtml(value || '').replace(/\n/g, '<br>');
+    terms.forEach((term) => {
+      output = output.replace(
+        new RegExp(`(${escapeRegExp(escapeHtml(term))})`, 'g'),
+        '<mark>$1</mark>'
+      );
+    });
+    return output;
+  };
+
+  function stepFor(phase) {
+    if (phase === 'task') return 'task';
+    if (['mastery', 'retest', 'retest_failed'].includes(phase)) return 'retest';
+    return 'diagnostic';
+  }
+  function updateStepper() {
+    const active = stepFor(state?.phase);
+    const order = ['diagnostic', 'task', 'retest'];
+    document.querySelectorAll('.step').forEach((node) => {
+      const step = node.dataset.step;
+      node.classList.toggle('active', step === active);
+      node.classList.toggle('done', order.indexOf(step) < order.indexOf(active));
+    });
+  }
+  function renderEvidence() {
+    const evidence = state?.active_mistake?.evidence || state?.task;
+    if (!evidence) {
+      citationCount.textContent = '0 条';
+      evidencePanel.className = 'evidence-empty';
+      evidencePanel.textContent = '答错后，这里会展示对应课件文件、页码和摘录。';
+      return;
+    }
+    citationCount.textContent = '1 条';
+    evidencePanel.className = '';
+    const keyExcerpt = evidence.key_excerpt || evidence.excerpt || '暂无可展示摘录';
+    const fullText = evidence.full_text || evidence.excerpt || keyExcerpt;
+    evidencePanel.innerHTML = `<div class="evidence-item">
+      <div class="evidence-source">${escapeHtml(evidence.source || '')}</div>
+      <div class="evidence-page">${escapeHtml(formatSlides(evidence.slides || ''))}</div>
+      <p class="evidence-key">${highlightKeywords(keyExcerpt, evidence.keywords)}</p>
+      <details class="evidence-details"><summary>展开课件原文</summary><div class="evidence-full">${escapeHtml(fullText)}</div></details>
+    </div>`;
+  }
+  function renderHome() {
+    app.innerHTML = `<div class="home-controls">
+      <span class="eyebrow">课程样例</span>
+      <h2>诊断设置</h2>
+      <div class="setting-grid">
+        <div class="field"><label for="course-field">课程资料</label><input id="course-field" value="${escapeHtml(state.material)}" readonly></div>
+        <div class="field"><label for="exam-date">考试日期</label><input id="exam-date" type="date" value="${escapeHtml(state.exam_date)}"></div>
+      </div>
+      <p class="muted-copy">可以先做一题，答错后直接进入定向复习，也可以完成全部 20 道诊断题。</p>
+      <div class="promise-grid"><div class="promise"><strong>答案回到页码</strong><span>每个结论附课件文件和页码。</span></div><div class="promise"><strong>资料不足会拒答</strong><span>没有依据时直接说明。</span></div><div class="promise"><strong>答错改变下一步</strong><span>可能错因 → 复习任务 → 新题复测。</span></div></div>
+    </div>`;
+  }
+  function renderQuestion(question) {
+    if (!question) { renderDiagnosticComplete(); return; }
+    const answered = state.answers?.find((item) => item.question_id === question.id);
+    const progress = Math.max(1, Math.min(state.diagnostic_total, state.diagnostic_index + (answered ? 0 : 1)));
+    const optionHtml = question.options?.length
+      ? `<div class="option-list">${question.options.map((option) => {
+        const value = /^[A-D]\./.test(option) ? option.charAt(0) : option;
+        return `<label class="option"><input type="radio" name="diagnostic-answer" value="${escapeHtml(value)}" ${answered?.answer === value ? 'checked' : ''}><span>${escapeHtml(option)}</span></label>`;
+      }).join('')}</div>`
+      : `<input class="text-answer" aria-label="诊断答案" name="diagnostic-answer" placeholder="输入你的答案" value="${escapeHtml(answered?.answer || '')}">`;
+    app.innerHTML = `<div class="question-meta"><span>诊断题 ${Math.min(progress, state.diagnostic_total)} / ${state.diagnostic_total}</span><span>${escapeHtml(question.knowledge_point)}</span></div><div class="progress-track"><div style="width:${Math.round(progress / state.diagnostic_total * 100)}%"></div></div><h2 class="question-title">${escapeHtml(question.question)}</h2><form id="diagnostic-form">${optionHtml}<div class="action-row"><button class="primary-button" type="submit">提交答案</button><button class="secondary-button" type="button" id="finish-diagnostic">查看当前诊断结果</button></div></form>`;
+    bindAnswer('#diagnostic-form', 'diagnostic-answer', '/api/diagnostic/answer', { question_id: question.id },
+      (result) => result.correct ? '答对了，继续下一题' : '已记录这次错误，查看可能错因');
+    bindStep('#finish-diagnostic', '/api/diagnostic/finish', '保存中…', '已保留当前诊断结果');
+  }
+  function renderDiagnosticResult() {
+    const mistake = state.active_mistake;
+    if (!mistake) { renderDiagnosticComplete(); return; }
+    const correctAnswer = mistake.correct_answer || '';
+    app.innerHTML = `<span class="eyebrow">诊断结果 · ${escapeHtml(mistake?.knowledge_point || '')}</span><h2>这题答错了，先确认可能的错因。</h2><div class="result-card"><h3>可能错因 · ${escapeHtml(mistake?.possible_error_cause || '概念混淆')}</h3><p>这是基于题目和样例标注的可能原因，允许你在真实复习中修正。</p><p><strong>你的答案</strong> ${escapeHtml(mistake?.wrong_answer || '')}　<strong>课件答案</strong> ${escapeHtml(correctAnswer)}</p></div><div class="action-row"><button id="open-task" class="primary-button">进入定向复习</button><button id="continue-diagnostic" class="secondary-button">继续下一题</button></div><p class="muted-copy" style="margin-top:16px">右侧页注已定位到 ${escapeHtml(mistake?.evidence?.source || '')} · ${escapeHtml(formatSlides(mistake?.evidence?.slides || ''))}。</p>`;
+    bindStep('#open-task', '/api/review/task', '加载中…', '已打开定向复习任务');
+    bindStep('#continue-diagnostic', '/api/diagnostic/next', '加载中…');
+  }
+  function renderDiagnosticComplete() {
+    const correctCount = (state.answers || []).filter((item) => item.correct).length;
+    app.innerHTML = `<span class="eyebrow">诊断完成</span><h2>诊断卷已完成，下一步是针对薄弱点复习。</h2><div class="result-card success"><h3>当前记录 · ${correctCount} / ${state.diagnostic_total}</h3><p>本 Demo 只在复测通过后更新掌握状态。你可以打开评测报告，或重置样例重新走一遍路径。</p></div><div class="action-row"><button id="view-report" class="primary-button">查看评测报告</button><button id="reset-inline" class="secondary-button">重置样例</button></div>`;
+    document.querySelector('#view-report').addEventListener('click', openReport);
+    document.querySelector('#reset-inline').addEventListener('click', resetDemo);
+  }
+  function renderTask() {
+    const task = state.task || {};
+    const steps = task.steps?.length ? task.steps : [task.action || '按课件依据完成复习动作。'];
+    app.innerHTML = `<span class="eyebrow">定向复习 · ${escapeHtml(task.possible_error_cause || '')}</span><h2>把刚才的错误，变成一个可执行动作。</h2><div class="task-card">
+      <section class="task-section"><h3>学习目标</h3><p>${escapeHtml(task.learning_goal || '能用自己的话说明这个知识点的关键判断。')}</p></section>
+      <section class="task-section"><h3>执行步骤</h3><ol>${steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol></section>
+      <section class="task-section"><h3>完成标准</h3><p>${escapeHtml(task.completion_standard || '能独立回答新题，并让回答与课件依据保持一致。')}</p></section>
+      <div class="task-source">课件依据见右侧 · ${escapeHtml(task.source || '')} · ${escapeHtml(formatSlides(task.slides || ''))}</div>
+    </div><div class="action-row" style="margin-top:20px"><button id="start-retest" class="primary-button">开始新题复测</button><span class="muted-copy">复测通过后才更新掌握状态</span></div>`;
+    bindStep('#start-retest', '/api/review/start-retest', '加载中…', '已进入新题复测');
+  }
+  function renderRetest() {
+    const retest = state.retest || {};
+    const options = retest.options || [];
+    const optionHtml = options.length
+      ? `<div class="option-list">${options.map((option) => `<label class="option"><input type="radio" name="retest-answer" value="${escapeHtml(option.charAt(0))}"><span>${escapeHtml(option)}</span></label>`).join('')}</div>`
+      : `<input class="text-answer" aria-label="复测答案" name="retest-answer" placeholder="输入复测答案">`;
+    app.innerHTML = `<span class="eyebrow">新题复测 · ${escapeHtml(retest.knowledge_point || '')}</span><h2>${escapeHtml(retest.question || '')}</h2><form id="retest-form">${optionHtml}<div class="action-row"><button class="primary-button" type="submit">提交复测</button></div></form>`;
+    bindAnswer('#retest-form', 'retest-answer', '/api/review/retest', {},
+      (result) => result.passed ? '复测通过，掌握状态已更新' : '复测未通过，保持待复习');
+  }
+  function renderMastery() {
+    const kp = state.active_mistake?.knowledge_point || '';
+    app.innerHTML = `<span class="eyebrow">掌握状态更新</span><h2>这次复测已完成。</h2><div class="mastery-card"><div class="mastery-status">已掌握</div><p class="mastery-change">${escapeHtml(kp)} 已从待复习更新为已掌握。</p><p>状态变化来自这次新题复测通过。之后仍可在间隔复习中再次检验，原错题和页码证据会保留。</p></div><div class="action-row"><button id="view-report" class="primary-button">查看评测报告</button><button id="reset-inline" class="secondary-button">重置并再演示一次</button></div>`;
+    document.querySelector('#view-report').addEventListener('click', openReport);
+    document.querySelector('#reset-inline').addEventListener('click', resetDemo);
+  }
+  function renderRetestFailed() {
+    app.innerHTML = `<span class="eyebrow">复测结果</span><h2>这次还没有掌握，状态保持待复习。</h2><div class="result-card"><h3>继续保留任务</h3><p>答错不会把知识点标记为已掌握。可以再次复测，或先回到定向复习。</p></div><div class="action-row"><button id="retry-retest" class="primary-button">再次复测</button><button id="reset-inline" class="secondary-button">重置样例</button></div>`;
+    bindStep('#retry-retest', '/api/review/start-retest', '加载中…');
+    document.querySelector('#reset-inline').addEventListener('click', resetDemo);
+  }
+  function render() {
+    const phase = state?.phase || 'home';
+    homeHero.classList.toggle('hidden', phase !== 'home');
+    assistantPanel.classList.toggle('assistant-hidden', ['diagnostic', 'diagnostic_result'].includes(phase));
+    updateStepper();
+    renderEvidence();
+    modelBadge.classList.toggle('ready', Boolean(state?.generation_enabled));
+    modelBadge.textContent = state.generation_enabled ? '已配置生成模型' : '检索摘录模式';
+    askMode.textContent = state.generation_enabled
+      ? '已配置生成模型 · 每条结果标明生成回答或检索摘录'
+      : '检索摘录模式 · 未接生成模型';
+    if (phase === 'home') renderHome();
+    else if (phase === 'diagnostic') renderQuestion(state.current_question);
+    else if (phase === 'diagnostic_result') renderDiagnosticResult();
+    else if (phase === 'task') renderTask();
+    else if (phase === 'retest') renderRetest();
+    else if (phase === 'mastery') renderMastery();
+    else if (phase === 'retest_failed') renderRetestFailed();
+    else if (phase === 'diagnostic_complete') renderDiagnosticComplete();
+    else renderHome();
+  }
+  function resetDemo(event) {
+    changeState(event.currentTarget, '/api/reset', {}, '重置中…', '样例状态已重置');
+  }
+  function openReport(event) {
+    runAction(event.currentTarget, '加载中…', async () => {
+      const report = await api('/api/report');
+      reportContent.innerHTML = `<div class="report-risk-callout"><strong>风险提示</strong><span>${escapeHtml(report.risk_highlight || '可答样本误拒 6 条。')}</span></div><p class="report-boundary">${escapeHtml(report.sample_boundary || '')}</p><table class="report-table"><thead><tr><th>指标</th><th>实测值</th><th>门槛</th><th>结论</th></tr></thead><tbody>${report.metrics.map((item) => `<tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.value)}</td><td>${escapeHtml(item.threshold)}</td><td class="${item.result === '通过' ? 'report-pass' : 'report-risk'}">${escapeHtml(item.result)}</td></tr>`).join('')}</tbody></table><ul class="report-notes">${report.notes.map((note) => `<li>${escapeHtml(note)}</li>`).join('')}</ul>`;
+      reportDialog.showModal();
+    });
+  }
+  function citationHtml(citation, index) {
+    const source = `${escapeHtml(citation.source)} · ${escapeHtml(formatSlides(citation.slides))}`;
+    const excerpt = `<blockquote>${escapeHtml(citation.excerpt)}</blockquote>`;
+    return index === 0
+      ? `<div class="ask-citation"><div class="evidence-source">课件原文 · ${source}</div>${excerpt}</div>`
+      : `<details class="ask-citation"><summary>补充依据 · ${source}</summary>${excerpt}</details>`;
+  }
+  askForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const question = askInput.value.trim();
+    if (!question) { showToast('请输入问题'); return; }
+    runAction(askForm.querySelector('button'), '检索中…', async () => {
+      askResult.textContent = '正在检索课件依据…';
+      const result = await post('/api/ask', { question });
+      askResult.innerHTML = `<strong class="evidence-source">${escapeHtml(result.notice)}</strong>
+        <p class="ask-answer">${escapeHtml(result.answer)}</p>
+        ${result.citations.map(citationHtml).join('')}`;
+    }, askResult);
+  });
+  document.querySelector('#start-diagnostic').addEventListener('click', (event) => {
+    const exam_date = document.querySelector('#exam-date').value;
+    changeState(event.currentTarget, '/api/diagnostic/start', { exam_date }, '开始中…', '诊断已开始');
+  });
+  resetButton.addEventListener('click', resetDemo);
+  reportButton.addEventListener('click', openReport);
+  closeReport.addEventListener('click', () => reportDialog.close());
+  reportDialog.addEventListener('click', (event) => { if (event.target === reportDialog) reportDialog.close(); });
+  const loadButton = document.querySelector('#load-state');
+  const loadState = () => runAction(loadButton, '加载中…', async () => {
+    state = await api('/api/state');
+    render();
+  });
+  loadButton.addEventListener('click', loadState);
+  loadState();
+})();
