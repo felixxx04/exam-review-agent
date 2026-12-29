@@ -15,6 +15,7 @@ vi.mock("@/lib/api", () => ({
   api: {
     auth: {
       logout: vi.fn(),
+      me: vi.fn(),
     },
     conversations: {
       create: vi.fn(),
@@ -33,10 +34,12 @@ describe("Header", () => {
     });
     replace.mockReset();
     vi.mocked(api.auth.logout).mockReset();
+    vi.mocked(api.auth.me).mockReset();
     vi.mocked(api.conversations.create).mockReset();
   });
 
   it("renders the app title and three mode buttons", () => {
+    vi.mocked(api.auth.me).mockResolvedValue({ role: "user" } as never);
     render(<Header />);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
@@ -102,6 +105,7 @@ describe("Header", () => {
   });
 
   it("logs out the current session and returns to login", async () => {
+    vi.mocked(api.auth.me).mockResolvedValue({ role: "user" } as never);
     vi.mocked(api.auth.logout).mockResolvedValue({ status: "logged_out" });
     const user = userEvent.setup();
     render(<Header />);
@@ -110,5 +114,21 @@ describe("Header", () => {
 
     expect(api.auth.logout).toHaveBeenCalledOnce();
     expect(replace).toHaveBeenCalledWith("/login");
+  });
+
+  it("shows the admin console link for administrators", async () => {
+    vi.mocked(api.auth.me).mockResolvedValue({
+      id: 1,
+      username: "admin",
+      display_name: "Admin",
+      role: "admin",
+      is_disabled: false,
+      created_at: "2026-01-01T00:00:00Z",
+    });
+    render(<Header />);
+
+    expect(
+      await screen.findByRole("link", { name: "管理后台" }),
+    ).toHaveAttribute("href", "/admin");
   });
 });

@@ -1,18 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReviewMistake } from "@/types";
-import { X } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
 
 interface DailyReviewFlowProps {
   mistakes: ReviewMistake[];
+  savingAction: "correction" | "mastered" | "cancelMastered" | null;
+  savingMistakeId: string | null;
   onClose: () => void;
-  onSaveCorrection: (mistake: ReviewMistake, note: string) => void;
-  onMarkMastered: (mistake: ReviewMistake) => void;
+  onSaveCorrection: (mistake: ReviewMistake, note: string) => Promise<boolean>;
+  onMarkMastered: (mistake: ReviewMistake) => Promise<boolean>;
 }
 
 export function DailyReviewFlow({
   mistakes,
+  savingAction,
+  savingMistakeId,
   onClose,
   onSaveCorrection,
   onMarkMastered,
@@ -20,10 +24,28 @@ export function DailyReviewFlow({
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [note, setNote] = useState("");
+  const mountedRef = useRef(true);
   const current = mistakes[index];
+
+  useEffect(() => {
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    setIndex(0);
+    setRevealed(false);
+    setNote("");
+  }, [mistakes]);
 
   if (!current) return null;
 
+  const savingCurrentMistake = savingMistakeId === current.id;
+  const savingCurrentCorrection =
+    savingCurrentMistake && savingAction === "correction";
+  const savingCurrentMastered =
+    savingCurrentMistake && savingAction === "mastered";
   const done = index >= mistakes.length - 1;
 
   function goNext() {
@@ -36,19 +58,37 @@ export function DailyReviewFlow({
     setNote("");
   }
 
+  async function saveAndContinue() {
+    if ((await onSaveCorrection(current, note)) && mountedRef.current) {
+      goNext();
+    }
+  }
+
+  async function markMasteredAndContinue() {
+    if ((await onMarkMastered(current)) && mountedRef.current) {
+      goNext();
+    }
+  }
+
   return (
     <section
       className="review-panel daily-review-panel space-y-4 p-4"
       aria-label="今日复习"
+      aria-busy={savingCurrentCorrection || savingCurrentMastered}
     >
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2
-            className="text-sm font-semibold"
-            style={{ color: "var(--color-ink)" }}
-          >
-            今日复习 {index + 1} / {mistakes.length}
-          </h2>
+          <div className="daily-review-heading">
+            <h2
+              className="text-sm font-semibold"
+              style={{ color: "var(--color-ink)" }}
+            >
+              今日复习
+            </h2>
+            <span className="daily-review-progress-label">
+              {index + 1} / {mistakes.length}
+            </span>
+          </div>
           <p className="text-xs" style={{ color: "var(--color-muted)" }}>
             {current.topic || "综合"} · {current.concept}
           </p>
@@ -63,7 +103,25 @@ export function DailyReviewFlow({
         </button>
       </div>
 
-      <p className="text-sm font-medium" style={{ color: "var(--color-ink)" }}>
+      <div
+        className="daily-review-progress"
+        role="progressbar"
+        aria-label="今日复习进度"
+        aria-valuemin={0}
+        aria-valuemax={mistakes.length}
+        aria-valuenow={index + 1}
+      >
+        <span
+          style={{
+            transform: `scaleX(${(index + 1) / mistakes.length})`,
+          }}
+        />
+      </div>
+
+      <p
+        className="daily-review-question text-sm font-medium"
+        style={{ color: "var(--color-ink)" }}
+      >
         {current.question_text}
       </p>
 
@@ -71,6 +129,7 @@ export function DailyReviewFlow({
         <div
           className="daily-review-answer-grid grid gap-3 text-sm md:grid-cols-2"
           style={{ color: "var(--color-ink)" }}
+          aria-live="polite"
         >
           <div className="daily-review-answer" data-tone="wrong">
             <p
@@ -112,25 +171,36 @@ export function DailyReviewFlow({
       <div className="daily-review-actions flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => {
-            onSaveCorrection(current, note);
-            goNext();
-          }}
+          onClick={saveAndContinue}
+          disabled={savingAction !== null}
+          aria-busy={savingCurrentCorrection}
           className="review-primary-button daily-review-action px-3 py-2 text-sm font-medium"
         >
-          保存并继续
+          {savingCurrentCorrection && (
+            <LoaderCircle size={15} className="animate-spin" />
+          )}
+          {savingCurrentCorrection ? "正在保存…" : "保存并继续"}
         </button>
         <button
           type="button"
-          onClick={() => {
-            onMarkMastered(current);
-            goNext();
-          }}
+          onClick={markMasteredAndContinue}
+          disabled={savingAction !== null}
+          aria-busy={savingCurrentMastered}
           className="review-secondary-button daily-review-action px-3 py-2 text-sm font-medium"
         >
-          已掌握
+          {savingCurrentMastered && (
+            <LoaderCircle size={15} className="animate-spin" />
+          )}
+          {savingCurrentMastered ? "正在更新…" : "已掌握"}
         </button>
       </div>
+      {(savingCurrentCorrection || savingCurrentMastered) && (
+        <p className="review-operation-feedback" role="status">
+          {savingCurrentCorrection
+            ? "正在保存订正并记录进度…"
+            : "正在更新掌握状态…"}
+        </p>
+      )}
     </section>
   );
 }

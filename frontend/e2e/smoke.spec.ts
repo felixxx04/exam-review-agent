@@ -96,7 +96,10 @@ test("page loads with header and mode tabs", async ({ page }) => {
 test("switching to quiz mode shows quiz empty state", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: /测验/ }).click();
-  await expect(page.getByText(/开始一次测验/)).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "还没有生成练习题" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /去生成题目/ })).toBeVisible();
 });
 
 test("switching to review mode shows dashboard empty state", async ({
@@ -109,7 +112,17 @@ test("switching to review mode shows dashboard empty state", async ({
 
 test("materials upload button exists", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "上传资料" })).toBeVisible();
+  await expect(
+    page
+      .getByLabel("学习资料与会话侧栏")
+      .getByRole("button", { name: "上传资料", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "上传资料到当前会话" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "从当前资料开始提问" }),
+  ).toBeVisible();
 });
 
 test("user can log in and enter the learning workspace", async ({ page }) => {

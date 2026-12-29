@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ReviewWorkbench } from "@/components/review/ReviewWorkbench";
 import { api } from "@/lib/api";
@@ -57,6 +57,18 @@ const mistakes: ReviewMistake[] = [
   },
 ];
 
+const secondMistake: ReviewMistake = {
+  ...mistakes[0],
+  id: "m2",
+  question_id: "q2",
+  question_text: "矩阵 B 的迹是什么？",
+  concept: "矩阵的迹",
+  wrong_answer: "所有元素之和",
+  correct_answer: "主对角线元素之和",
+  explanation: "迹等于主对角线元素之和。",
+  review_history: [],
+};
+
 const mistakeList: MistakeListData = {
   mistakes,
   total: 1,
@@ -68,6 +80,36 @@ const mistakeList: MistakeListData = {
     needs_requiz_count: 0,
   },
 };
+
+const twoMistakeList: MistakeListData = {
+  ...mistakeList,
+  mistakes: [mistakes[0], secondMistake],
+  total: 2,
+  summary: { ...mistakeList.summary, total_count: 2, pending_count: 2 },
+};
+
+function createDeferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+
+  return { promise, resolve };
+}
+
+async function findDailyReviewProgress(current: number, total: number) {
+  const flow = await screen.findByRole("region", { name: "今日复习" });
+  expect(
+    within(flow).getByRole("heading", { name: "今日复习" }),
+  ).toBeInTheDocument();
+  expect(
+    within(flow).getByRole("progressbar", { name: "今日复习进度" }),
+  ).toHaveAttribute("aria-valuenow", String(current));
+  expect(
+    within(flow).getByRole("progressbar", { name: "今日复习进度" }),
+  ).toHaveAttribute("aria-valuemax", String(total));
+  return flow;
+}
 
 describe("ReviewWorkbench", () => {
   beforeEach(() => {
@@ -146,6 +188,50 @@ describe("ReviewWorkbench", () => {
     ).toBeInTheDocument();
   });
 
+  it("presents a clear empty state when no mistakes are available", async () => {
+    vi.mocked(api.review.weakPoints).mockResolvedValue({
+      weak_concepts: [],
+      total_questions: 0,
+      accuracy: 0,
+    });
+    vi.mocked(api.review.mistakes).mockResolvedValue({
+      mistakes: [],
+      total: 0,
+      summary: {
+        total_count: 0,
+        pending_count: 0,
+        mastered_count: 0,
+        corrected_count: 0,
+        needs_requiz_count: 0,
+      },
+    });
+
+    render(<ReviewWorkbench />);
+
+    expect(await screen.findByText("还没有错题记录")).toBeInTheDocument();
+    expect(screen.getByText("错题详情会显示在这里")).toBeInTheDocument();
+    expect(
+      screen.getByText("完成一轮测验后，需要复习的题目会整理在这里。"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a repeated topic and concept only once", async () => {
+    vi.mocked(api.review.mistakes).mockResolvedValue({
+      ...mistakeList,
+      mistakes: [{ ...mistakes[0], topic: "线性代数", concept: "线性代数" }],
+      total: 1,
+    });
+
+    render(<ReviewWorkbench />);
+
+    const detail = await screen.findByRole("complementary", {
+      name: "错题详情",
+    });
+    expect(
+      within(detail).getByText("线性代数", { selector: "p" }),
+    ).toBeInTheDocument();
+  });
+
   it("saves a correction note", async () => {
     const user = userEvent.setup();
     render(<ReviewWorkbench />);
@@ -179,6 +265,45 @@ describe("ReviewWorkbench", () => {
         mastered: true,
       });
     });
+
+    const summary = screen.getByRole("region", { name: "错题复习总览" });
+    expect(
+      within(summary).getByText("待复习错题").parentElement,
+    ).toHaveTextContent(/^待复习错题0$/);
+    expect(within(summary).getByText("已掌握").parentElement).toHaveTextContent(
+      /^已掌握1$/,
+    );
+  });
+
+  it("restores summary counts when a mastered mistake is canceled", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.review.mistakes).mockResolvedValue({
+      ...mistakeList,
+      mistakes: [{ ...mistakes[0], status: "mastered" }],
+      summary: { ...mistakeList.summary, pending_count: 0, mastered_count: 1 },
+    });
+    vi.mocked(api.review.updateMistake).mockResolvedValue({
+      ...mistakes[0],
+      status: "unreviewed",
+      mastered_at: null,
+    });
+
+    render(<ReviewWorkbench />);
+
+    await user.click(await screen.findByRole("button", { name: "取消掌握" }));
+    await waitFor(() => {
+      expect(api.review.updateMistake).toHaveBeenCalledWith("m1", {
+        mastered: false,
+      });
+    });
+
+    const summary = screen.getByRole("region", { name: "错题复习总览" });
+    expect(
+      within(summary).getByText("待复习错题").parentElement,
+    ).toHaveTextContent(/^待复习错题1$/);
+    expect(within(summary).getByText("已掌握").parentElement).toHaveTextContent(
+      /^已掌握0$/,
+    );
   });
 
   it("starts a concept retest from a weak concept", async () => {
@@ -202,10 +327,334 @@ describe("ReviewWorkbench", () => {
     );
 
     expect(api.review.dailySession).toHaveBeenCalledWith({ limit: 5 });
-    expect(await screen.findByText("今日复习 1 / 1")).toBeInTheDocument();
+    await findDailyReviewProgress(1, 1);
     expect(
       screen.getByRole("button", { name: /显示答案/ }),
     ).toBeInTheDocument();
+  });
+
+  it("shows a preparing state while the daily review session loads", async () => {
+    const user = userEvent.setup();
+    let resolveSession: (value: {
+      mistakes: ReviewMistake[];
+      total: number;
+      message: string;
+    }) => void = () => {};
+    vi.mocked(api.review.dailySession).mockReturnValue(
+      new Promise((resolve) => {
+        resolveSession = resolve;
+      }),
+    );
+
+    render(<ReviewWorkbench />);
+    const startButton = await screen.findByRole("button", {
+      name: "开始今日复习",
+    });
+    await user.click(startButton);
+
+    const pendingButton = screen.getByRole("button", {
+      name: "正在准备复习…",
+    });
+    expect(pendingButton).toBeDisabled();
+    expect(pendingButton).toHaveAttribute("aria-busy", "true");
+
+    resolveSession({ mistakes, total: mistakes.length, message: "已准备" });
+    await findDailyReviewProgress(1, 1);
+  });
+
+  it("keeps the current daily question when saving fails", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.review.updateMistake).mockRejectedValue(
+      new Error("请检查网络后重试"),
+    );
+    render(<ReviewWorkbench />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "开始今日复习" }),
+    );
+    const dailyReview = await findDailyReviewProgress(1, 1);
+    await user.click(screen.getByRole("button", { name: "保存并继续" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "请检查网络后重试",
+    );
+    expect(
+      within(dailyReview).getByRole("progressbar", { name: "今日复习进度" }),
+    ).toHaveAttribute("aria-valuenow", "1");
+    expect(screen.getByRole("button", { name: "保存并继续" })).toBeEnabled();
+  });
+
+  it("does not close a replacement daily session when an old save resolves", async () => {
+    const user = userEvent.setup();
+    const pendingUpdate = createDeferred<ReviewMistake>();
+    vi.mocked(api.review.updateMistake).mockReturnValue(pendingUpdate.promise);
+    vi.mocked(api.review.dailySession)
+      .mockResolvedValueOnce({
+        mistakes,
+        total: 1,
+        message: "今日复习已准备好",
+      })
+      .mockResolvedValueOnce({
+        mistakes: [secondMistake],
+        total: 1,
+        message: "新的复习已准备好",
+      });
+    render(<ReviewWorkbench />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "开始今日复习" }),
+    );
+    const firstFlow = await findDailyReviewProgress(1, 1);
+    await user.click(
+      within(firstFlow).getByRole("button", { name: "保存并继续" }),
+    );
+    expect(
+      within(firstFlow).getByRole("button", { name: "正在保存…" }),
+    ).toBeDisabled();
+
+    await user.click(
+      within(firstFlow).getByRole("button", { name: "关闭今日复习" }),
+    );
+    expect(
+      screen.queryByRole("region", { name: "今日复习" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      await screen.findByRole("button", { name: "开始今日复习" }),
+    );
+    const replacementFlow = await findDailyReviewProgress(1, 1);
+    expect(
+      within(replacementFlow).getByText(secondMistake.question_text),
+    ).toBeInTheDocument();
+
+    pendingUpdate.resolve({
+      ...mistakes[0],
+      status: "corrected",
+      correction_note: "旧会话已保存",
+    });
+    await waitFor(() => {
+      expect(
+        within(replacementFlow).getByText(secondMistake.question_text),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.getByRole("region", { name: "今日复习" }),
+    ).toBeInTheDocument();
+  });
+
+  it("blocks overlapping corrections across the detail panel and daily review", async () => {
+    const user = userEvent.setup();
+    let resolveUpdate: (value: ReviewMistake) => void = () => {};
+    vi.mocked(api.review.updateMistake).mockReturnValue(
+      new Promise((resolve) => {
+        resolveUpdate = resolve;
+      }),
+    );
+    render(<ReviewWorkbench />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "开始今日复习" }),
+    );
+    await findDailyReviewProgress(1, 1);
+    await user.click(screen.getByRole("button", { name: "保存并继续" }));
+
+    const pendingSaveButtons = await screen.findAllByRole("button", {
+      name: "正在保存…",
+    });
+    expect(pendingSaveButtons).toHaveLength(2);
+    expect(
+      pendingSaveButtons.every((button) => button.hasAttribute("disabled")),
+    ).toBe(true);
+    expect(screen.getByRole("button", { name: "标记已掌握" })).toBeDisabled();
+
+    resolveUpdate({
+      ...mistakes[0],
+      status: "corrected",
+      correction_note: "已保存",
+    });
+    await waitFor(() => {
+      expect(screen.getByText("订正已保存。")).toBeInTheDocument();
+    });
+  });
+
+  it("keeps a pending correction attached to A after selecting B", async () => {
+    const user = userEvent.setup();
+    let resolveUpdate: (value: ReviewMistake) => void = () => {};
+    vi.mocked(api.review.mistakes).mockResolvedValue(twoMistakeList);
+    vi.mocked(api.review.updateMistake).mockReturnValue(
+      new Promise((resolve) => {
+        resolveUpdate = resolve;
+      }),
+    );
+    render(<ReviewWorkbench />);
+
+    const detail = await screen.findByRole("complementary", {
+      name: "错题详情",
+    });
+    await user.type(within(detail).getByLabelText("订正笔记"), "A 的订正");
+    await user.click(within(detail).getByRole("button", { name: "保存订正" }));
+    expect(
+      within(detail).getByRole("button", { name: "正在保存…" }),
+    ).toHaveAttribute("aria-busy", "true");
+
+    await user.click(
+      screen.getByRole("button", { name: /矩阵 B 的迹是什么？/ }),
+    );
+    expect(detail).toHaveAttribute("aria-busy", "false");
+    expect(
+      within(detail).getByRole("heading", {
+        name: secondMistake.question_text,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(detail).getByRole("button", { name: "保存订正" }),
+    ).toBeDisabled();
+    expect(
+      within(detail).getByRole("button", { name: "保存订正" }),
+    ).toHaveAttribute("aria-busy", "false");
+    expect(
+      within(detail).getByRole("button", { name: "标记已掌握" }),
+    ).toBeDisabled();
+    expect(
+      within(detail).queryByText("正在保存订正笔记…"),
+    ).not.toBeInTheDocument();
+
+    resolveUpdate({
+      ...mistakes[0],
+      status: "corrected",
+      correction_note: "A 的订正",
+    });
+    await waitFor(() => {
+      expect(
+        within(detail).getByRole("button", { name: "保存订正" }),
+      ).toBeEnabled();
+    });
+    expect(
+      within(detail).getByRole("heading", {
+        name: secondMistake.question_text,
+      }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: /矩阵 A 的特征值定义是什么？/ }),
+    );
+    expect(within(detail).getByLabelText("订正笔记")).toHaveValue("A 的订正");
+    expect(within(detail).getByText("已订正")).toBeInTheDocument();
+    expect(api.review.updateMistake).toHaveBeenCalledWith("m1", {
+      correction_note: "A 的订正",
+      status: "corrected",
+    });
+  });
+
+  it("does not show A's save progress on B in daily review", async () => {
+    const user = userEvent.setup();
+    let resolveUpdate: (value: ReviewMistake) => void = () => {};
+    vi.mocked(api.review.mistakes).mockResolvedValue(twoMistakeList);
+    vi.mocked(api.review.dailySession).mockResolvedValue({
+      mistakes: [secondMistake],
+      total: 1,
+      message: "今日复习已准备好",
+    });
+    vi.mocked(api.review.updateMistake).mockReturnValue(
+      new Promise((resolve) => {
+        resolveUpdate = resolve;
+      }),
+    );
+    render(<ReviewWorkbench />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "开始今日复习" }),
+    );
+    const dailyReview = await screen.findByRole("region", { name: "今日复习" });
+    expect(
+      within(dailyReview).getByText(secondMistake.question_text),
+    ).toBeInTheDocument();
+
+    const detail = screen.getByRole("complementary", { name: "错题详情" });
+    await user.click(within(detail).getByRole("button", { name: "保存订正" }));
+    expect(
+      within(dailyReview).getByRole("button", { name: "保存并继续" }),
+    ).toBeDisabled();
+    expect(
+      within(dailyReview).getByRole("button", { name: "保存并继续" }),
+    ).toHaveAttribute("aria-busy", "false");
+    expect(
+      within(dailyReview).getByRole("button", { name: "已掌握" }),
+    ).toBeDisabled();
+    expect(
+      within(dailyReview).queryByText("正在保存订正并记录进度…"),
+    ).not.toBeInTheDocument();
+
+    resolveUpdate({
+      ...mistakes[0],
+      status: "corrected",
+      correction_note: "A 已保存",
+    });
+    await waitFor(() => {
+      expect(
+        within(dailyReview).getByRole("button", { name: "保存并继续" }),
+      ).toBeEnabled();
+    });
+    expect(
+      within(dailyReview).getByText(secondMistake.question_text),
+    ).toBeInTheDocument();
+    expect(within(detail).getByText("已订正")).toBeInTheDocument();
+  });
+
+  it("keeps A's pending analysis and result separate from B", async () => {
+    const user = userEvent.setup();
+    let resolveExplanation: (value: { explanation: string }) => void = () => {};
+    vi.mocked(api.review.mistakes).mockResolvedValue(twoMistakeList);
+    vi.mocked(api.review.explainMistake).mockReturnValue(
+      new Promise((resolve) => {
+        resolveExplanation = resolve;
+      }),
+    );
+    render(<ReviewWorkbench />);
+
+    const detail = await screen.findByRole("complementary", {
+      name: "错题详情",
+    });
+    await user.click(
+      within(detail).getByRole("button", { name: "生成错因分析" }),
+    );
+    expect(
+      within(detail).getByRole("button", { name: "正在分析…" }),
+    ).toHaveAttribute("aria-busy", "true");
+
+    await user.click(
+      screen.getByRole("button", { name: /矩阵 B 的迹是什么？/ }),
+    );
+    expect(detail).toHaveAttribute("aria-busy", "false");
+    expect(
+      within(detail).getByText("迹等于主对角线元素之和。"),
+    ).toBeInTheDocument();
+    expect(
+      within(detail).getByRole("button", { name: "生成错因分析" }),
+    ).toBeDisabled();
+    expect(
+      within(detail).getByRole("button", { name: "生成错因分析" }),
+    ).toHaveAttribute("aria-busy", "false");
+    expect(
+      within(detail).getByRole("button", { name: "保存订正" }),
+    ).toBeEnabled();
+    expect(
+      within(detail).queryByText("正在整理错因分析…"),
+    ).not.toBeInTheDocument();
+
+    resolveExplanation({ explanation: "A 的专属错因分析。" });
+    await waitFor(() => {
+      expect(
+        within(detail).getByRole("button", { name: "生成错因分析" }),
+      ).toBeEnabled();
+    });
+    expect(
+      within(detail).getByText("迹等于主对角线元素之和。"),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: /矩阵 A 的特征值定义是什么？/ }),
+    );
+    expect(within(detail).getByText("A 的专属错因分析。")).toBeInTheDocument();
+    expect(api.review.explainMistake).toHaveBeenCalledWith("m1");
   });
 
   it("generates a similar quiz from the selected mistake", async () => {
@@ -256,5 +705,133 @@ describe("ReviewWorkbench", () => {
       format: "markdown",
     });
     expect(await screen.findByText(/# 错题导出/)).toBeInTheDocument();
+  });
+
+  it("shows an export error and allows retrying", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.review.exportMistakes)
+      .mockRejectedValueOnce(new Error("导出服务暂时不可用"))
+      .mockResolvedValue({
+        format: "markdown",
+        filename: "mistakes.md",
+        content: "# 重试导出",
+      });
+    render(<ReviewWorkbench />);
+
+    const exportPanel = await screen.findByRole("region", { name: "错题导出" });
+    await user.click(
+      within(exportPanel).getByRole("button", { name: "导出 Markdown" }),
+    );
+
+    expect(await within(exportPanel).findByRole("alert")).toHaveTextContent(
+      "导出服务暂时不可用",
+    );
+    expect(
+      within(exportPanel).getByRole("button", { name: "导出 Markdown" }),
+    ).toBeEnabled();
+    expect(
+      within(exportPanel).queryByText(/# 错题导出/),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      within(exportPanel).getByRole("button", { name: "导出 Markdown" }),
+    );
+    expect(
+      await within(exportPanel).findByText("# 重试导出"),
+    ).toBeInTheDocument();
+  });
+
+  it("clears an older export preview before a later export fails", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.review.exportMistakes)
+      .mockResolvedValueOnce({
+        format: "markdown",
+        filename: "mistakes.md",
+        content: "# 旧导出内容",
+      })
+      .mockRejectedValueOnce(new Error("CSV 导出失败"));
+    render(<ReviewWorkbench />);
+
+    const exportPanel = await screen.findByRole("region", { name: "错题导出" });
+    await user.click(
+      within(exportPanel).getByRole("button", { name: "导出 Markdown" }),
+    );
+    expect(
+      await within(exportPanel).findByText("# 旧导出内容"),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(exportPanel).getByRole("button", { name: "导出 CSV" }),
+    );
+    expect(await within(exportPanel).findByRole("alert")).toHaveTextContent(
+      "CSV 导出失败",
+    );
+    expect(
+      within(exportPanel).queryByText("# 旧导出内容"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("debounces search and keeps the newest results when responses arrive out of order", async () => {
+    const user = userEvent.setup();
+    const olderSearch = createDeferred<MistakeListData>();
+    const newerSearch = createDeferred<MistakeListData>();
+    vi.mocked(api.review.mistakes).mockImplementation((params) => {
+      const search = params?.search;
+      if (search === "旧查询") return olderSearch.promise;
+      if (search === "最新查询") return newerSearch.promise;
+      return Promise.resolve(mistakeList);
+    });
+
+    render(<ReviewWorkbench />);
+    await screen.findByRole("button", { name: /矩阵 A 的特征值定义是什么？/ });
+    const search = screen.getByRole("textbox", { name: "搜索" });
+
+    await user.type(search, "旧查询");
+    expect(api.review.mistakes).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(api.review.mistakes).toHaveBeenCalledTimes(2);
+    });
+    expect(api.review.mistakes).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: "旧查询" }),
+    );
+
+    await user.clear(search);
+    await user.type(search, "最新查询");
+    await waitFor(() => {
+      expect(api.review.mistakes).toHaveBeenCalledTimes(3);
+    });
+    expect(api.review.mistakes).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: "最新查询" }),
+    );
+
+    await act(async () => {
+      newerSearch.resolve({
+        ...mistakeList,
+        mistakes: [secondMistake],
+        summary: { ...mistakeList.summary, total_count: 1 },
+      });
+      await newerSearch.promise;
+    });
+    const mistakeListRegion = screen.getByRole("region", { name: "错题列表" });
+    expect(
+      await within(mistakeListRegion).findByRole("button", {
+        name: /矩阵 B 的迹是什么？/,
+      }),
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      olderSearch.resolve(mistakeList);
+      await olderSearch.promise;
+    });
+    expect(
+      within(mistakeListRegion).getByRole("button", {
+        name: /矩阵 B 的迹是什么？/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(mistakeListRegion).queryByRole("button", {
+        name: /矩阵 A 的特征值定义是什么？/,
+      }),
+    ).not.toBeInTheDocument();
   });
 });

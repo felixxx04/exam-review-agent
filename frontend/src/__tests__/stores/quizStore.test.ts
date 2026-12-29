@@ -97,4 +97,20 @@ describe("quizStore", () => {
     expect(useQuizStore.getState().questions).toHaveLength(0);
     expect(Object.keys(useQuizStore.getState().answers)).toHaveLength(0);
   });
+
+  it("restarts the current quiz without discarding its questions", () => {
+    useQuizStore.getState().setQuestions(sampleQuestions, "复习巩固");
+    useQuizStore.getState().answerQuestion("q1", "B");
+    useQuizStore.getState().recordScore("q1", sampleScore);
+    useQuizStore.getState().nextQuestion();
+
+    useQuizStore.getState().restartQuiz();
+
+    const state = useQuizStore.getState();
+    expect(state.questions).toHaveLength(2);
+    expect(state.topic).toBe("复习巩固");
+    expect(state.currentIndex).toBe(0);
+    expect(state.answers).toEqual({});
+    expect(state.scores).toEqual({});
+  });
 });

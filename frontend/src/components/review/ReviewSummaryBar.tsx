@@ -1,13 +1,14 @@
 "use client";
 
 import type { ReviewSummary } from "@/types";
-import { CalendarDays, RefreshCw, Target } from "lucide-react";
+import { CalendarDays, RefreshCw } from "lucide-react";
 
 interface ReviewSummaryBarProps {
   summary: ReviewSummary;
   weakConceptCount: number;
   averageAccuracy: number;
   loading: boolean;
+  startingDailyReview?: boolean;
   onRefresh: () => void;
   onStartDailyReview?: () => void;
   onOpenStudyPlan?: () => void;
@@ -18,6 +19,7 @@ export function ReviewSummaryBar({
   weakConceptCount,
   averageAccuracy,
   loading,
+  startingDailyReview = false,
   onRefresh,
   onStartDailyReview,
   onOpenStudyPlan,
@@ -30,7 +32,7 @@ export function ReviewSummaryBar({
         <Metric
           label="平均正确率"
           value={`${Math.round(averageAccuracy * 100)}%`}
-          tone="danger"
+          tone={averageAccuracy < 0.6 ? "danger" : "normal"}
         />
         <Metric label="已掌握" value={summary.mastered_count} />
       </div>
@@ -39,10 +41,16 @@ export function ReviewSummaryBar({
         <button
           type="button"
           onClick={onStartDailyReview}
-          className="review-secondary-button flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
+          disabled={loading || startingDailyReview}
+          aria-busy={startingDailyReview}
+          className="review-primary-button flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
         >
-          <CalendarDays size={15} />
-          开始今日复习
+          {startingDailyReview ? (
+            <RefreshCw size={15} className="animate-spin" />
+          ) : (
+            <CalendarDays size={15} />
+          )}
+          {startingDailyReview ? "正在准备复习…" : "开始今日复习"}
         </button>
         <button
           type="button"
@@ -55,10 +63,14 @@ export function ReviewSummaryBar({
           type="button"
           onClick={onRefresh}
           disabled={loading}
-          className="review-primary-button flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
+          aria-busy={loading}
+          className="review-secondary-button flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
         >
-          <RefreshCw size={15} />
-          刷新错题
+          <RefreshCw
+            size={15}
+            className={loading ? "animate-spin" : undefined}
+          />
+          {loading ? "正在刷新…" : "刷新错题"}
         </button>
       </div>
     </section>
@@ -75,23 +87,16 @@ function Metric({
   tone?: "normal" | "danger";
 }) {
   return (
-    <div className="review-summary-metric flex items-center gap-2">
-      <Target
-        size={15}
-        style={{
-          color:
-            tone === "danger" ? "var(--color-error)" : "var(--color-primary)",
-        }}
-      />
-      <span style={{ color: "var(--color-muted)" }}>{label}</span>
-      <span
-        className="font-semibold tabular-nums"
+    <div className="review-summary-metric" data-tone={tone}>
+      <span className="review-summary-label">{label}</span>
+      <strong
+        className="review-summary-value tabular-nums"
         style={{
           color: tone === "danger" ? "var(--color-error)" : "var(--color-ink)",
         }}
       >
         {value}
-      </span>
+      </strong>
     </div>
   );
 }

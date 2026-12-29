@@ -6,11 +6,20 @@ import {
   formatDateTime,
   REVIEW_STATUS_LABELS,
 } from "@/components/review/reviewUtils";
-import { CheckCircle2, FileText, Save, RotateCcw } from "lucide-react";
+import {
+  CheckCircle2,
+  FileText,
+  ListChecks,
+  LoaderCircle,
+  Save,
+  RotateCcw,
+} from "lucide-react";
 
 interface MistakeDetailPanelProps {
   mistake: ReviewMistake | null;
-  saving: boolean;
+  savingAction: "correction" | "mastered" | "cancelMastered" | null;
+  savingMistakeId: string | null;
+  explainingMistakeId: string | null;
   onSaveCorrection: (mistake: ReviewMistake, note: string) => void;
   onMarkMastered: (mistake: ReviewMistake) => void;
   onCancelMastered: (mistake: ReviewMistake) => void;
@@ -21,7 +30,9 @@ interface MistakeDetailPanelProps {
 
 export function MistakeDetailPanel({
   mistake,
-  saving,
+  savingAction,
+  savingMistakeId,
+  explainingMistakeId,
   onSaveCorrection,
   onMarkMastered,
   onCancelMastered,
@@ -30,6 +41,15 @@ export function MistakeDetailPanel({
   onExplain,
 }: MistakeDetailPanelProps) {
   const [note, setNote] = useState("");
+  const saving = savingAction !== null;
+  const explaining = explainingMistakeId !== null;
+  const savingThisMistake = saving && savingMistakeId === mistake?.id;
+  const savingCorrection = savingThisMistake && savingAction === "correction";
+  const savingMastered = savingThisMistake && savingAction === "mastered";
+  const savingCancelMastered =
+    savingThisMistake && savingAction === "cancelMastered";
+  const explainingThisMistake =
+    explaining && explainingMistakeId === mistake?.id;
 
   useEffect(() => {
     setNote(mistake?.correction_note ?? "");
@@ -41,20 +61,36 @@ export function MistakeDetailPanel({
         className="review-panel mistake-detail-panel mistake-detail-empty flex min-h-80 items-center justify-center p-6 text-center"
         aria-label="错题详情"
       >
-        选择一道错题查看详情
+        <div className="mistake-detail-empty-content">
+          <span className="mistake-detail-empty-icon" aria-hidden="true">
+            <ListChecks size={22} />
+          </span>
+          <strong>错题详情会显示在这里</strong>
+          <p>完成一轮测验后，从左侧目录选择题目开始订正。</p>
+        </div>
       </aside>
     );
   }
+
+  const contextLabel =
+    Array.from(
+      new Set(
+        [mistake.topic?.trim(), mistake.concept?.trim()].filter(
+          (label): label is string => Boolean(label),
+        ),
+      ),
+    ).join(" · ") || "综合";
 
   return (
     <aside
       className="review-panel mistake-detail-panel space-y-4 p-4"
       aria-label="错题详情"
+      aria-busy={savingThisMistake || explainingThisMistake}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs" style={{ color: "var(--color-muted)" }}>
-            {mistake.topic || "综合"} · {mistake.concept}
+            {contextLabel}
           </p>
           <h2
             className="mt-1 text-base font-semibold"
@@ -114,6 +150,97 @@ export function MistakeDetailPanel({
         />
       </label>
 
+      <div className="mistake-detail-actions">
+        <div className="mistake-detail-primary-actions flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onSaveCorrection(mistake, note)}
+            disabled={saving}
+            aria-busy={savingCorrection}
+            className="review-primary-button mistake-detail-action flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
+          >
+            {savingCorrection ? (
+              <LoaderCircle size={15} className="animate-spin" />
+            ) : (
+              <Save size={15} />
+            )}
+            {savingCorrection ? "正在保存…" : "保存订正"}
+          </button>
+          {mistake.status === "mastered" ? (
+            <button
+              type="button"
+              onClick={() => onCancelMastered(mistake)}
+              disabled={saving}
+              aria-busy={savingCancelMastered}
+              className="review-secondary-button mistake-detail-action flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
+            >
+              {savingCancelMastered ? (
+                <LoaderCircle size={15} className="animate-spin" />
+              ) : (
+                <RotateCcw size={15} />
+              )}
+              {savingCancelMastered ? "正在更新…" : "取消掌握"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onMarkMastered(mistake)}
+              disabled={saving}
+              aria-busy={savingMastered}
+              className="review-secondary-button mistake-detail-action flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
+            >
+              {savingMastered ? (
+                <LoaderCircle size={15} className="animate-spin" />
+              ) : (
+                <CheckCircle2 size={15} />
+              )}
+              {savingMastered ? "正在更新…" : "标记已掌握"}
+            </button>
+          )}
+        </div>
+        <div className="mistake-detail-utility-actions flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onRetestConcept(mistake.concept)}
+            disabled={saving}
+            className="review-secondary-button mistake-detail-action mistake-detail-utility-action px-3 py-2 text-sm font-medium"
+          >
+            针对知识点再测
+          </button>
+          <button
+            type="button"
+            onClick={() => onSimilarQuiz(mistake)}
+            disabled={saving}
+            className="review-secondary-button mistake-detail-action mistake-detail-utility-action px-3 py-2 text-sm font-medium"
+          >
+            生成相似题
+          </button>
+          <button
+            type="button"
+            onClick={() => onExplain(mistake)}
+            disabled={saving || explaining}
+            aria-busy={explainingThisMistake}
+            className="review-secondary-button mistake-detail-action mistake-detail-utility-action px-3 py-2 text-sm font-medium"
+          >
+            {explainingThisMistake && (
+              <LoaderCircle size={15} className="animate-spin" />
+            )}
+            {explainingThisMistake ? "正在分析…" : "生成错因分析"}
+          </button>
+        </div>
+        {(savingThisMistake || explainingThisMistake) && (
+          <span className="mistake-detail-operation-status" role="status">
+            {savingCorrection
+              ? "正在保存订正笔记…"
+              : savingMastered
+                ? "正在更新掌握状态…"
+                : savingCancelMastered
+                  ? "正在恢复待复习状态…"
+                  : "正在整理错因分析…"}
+          </span>
+        )}
+      </div>
+
       <section className="mistake-meta-block space-y-2 text-xs">
         <p className="flex items-center gap-1.5">
           <FileText size={14} />
@@ -146,58 +273,6 @@ export function MistakeDetailPanel({
           </ul>
         )}
       </section>
-
-      <div className="mistake-detail-actions flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => onSaveCorrection(mistake, note)}
-          disabled={saving}
-          className="review-primary-button mistake-detail-action flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
-        >
-          <Save size={15} />
-          保存订正
-        </button>
-        {mistake.status === "mastered" ? (
-          <button
-            type="button"
-            onClick={() => onCancelMastered(mistake)}
-            className="review-secondary-button mistake-detail-action flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
-          >
-            <RotateCcw size={15} />
-            取消掌握
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onMarkMastered(mistake)}
-            className="review-secondary-button mistake-detail-action flex items-center gap-1.5 px-3 py-2 text-sm font-medium"
-          >
-            <CheckCircle2 size={15} />
-            标记已掌握
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => onRetestConcept(mistake.concept)}
-          className="review-secondary-button mistake-detail-action px-3 py-2 text-sm font-medium"
-        >
-          针对知识点再测
-        </button>
-        <button
-          type="button"
-          onClick={() => onSimilarQuiz(mistake)}
-          className="review-secondary-button mistake-detail-action px-3 py-2 text-sm font-medium"
-        >
-          生成相似题
-        </button>
-        <button
-          type="button"
-          onClick={() => onExplain(mistake)}
-          className="review-secondary-button mistake-detail-action px-3 py-2 text-sm font-medium"
-        >
-          生成错因分析
-        </button>
-      </div>
     </aside>
   );
 }

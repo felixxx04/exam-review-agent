@@ -31,6 +31,8 @@ interface AppSidebarProps {
   onUpload: (files: FileList | null) => Promise<void>;
   onDeleteMaterial: (id: number) => Promise<void>;
   onConversationChange: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 export function AppSidebar({
@@ -41,6 +43,8 @@ export function AppSidebar({
   onUpload,
   onDeleteMaterial,
   onConversationChange,
+  isOpen = false,
+  onClose = () => undefined,
 }: AppSidebarProps) {
   const {
     conversationId,
@@ -151,168 +155,202 @@ export function AppSidebar({
     }
   }
 
-  return (
-    <aside className="app-sidebar">
-      <section className="sidebar-section">
-        <div className="sidebar-section-title">
-          <History size={15} />
-          <span>会话列表</span>
-        </div>
-        <button
-          type="button"
-          className="sidebar-new-button"
-          onClick={handleNewConversation}
-          disabled={isStreaming}
-        >
-          <Plus size={15} />
-          新建复习会话
-        </button>
-        <div className="sidebar-list">
-          {loadingConversations && conversations.length === 0 && (
-            <div className="sidebar-empty">正在加载会话</div>
-          )}
-          {!loadingConversations && conversations.length === 0 && (
-            <div className="sidebar-empty">还没有历史会话</div>
-          )}
-          {conversations.map((conversation) => {
-            const active = conversation.id === conversationId;
-            return (
-              <div
-                className="sidebar-row"
-                data-active={active}
-                key={conversation.id}
-              >
-                <button
-                  type="button"
-                  aria-label={`会话 ${conversation.id}`}
-                  className="sidebar-row-main"
-                  onClick={() => switchConversation(conversation.id)}
-                >
-                  <span
-                    className="conversation-title"
-                    title={conversation.title}
-                  >
-                    {conversation.title}
-                  </span>
-                  <span className="conversation-meta">
-                    {conversation.message_count} 条消息
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  aria-label={`删除会话 ${conversation.id}`}
-                  className="sidebar-icon-button"
-                  onClick={() => deleteConversation(conversation.id)}
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
-      <section className="sidebar-section">
-        <div className="sidebar-section-title">
-          <FileText size={15} />
-          <span>文档库</span>
-        </div>
+  return (
+    <>
+      <aside
+        className="app-sidebar"
+        data-open={isOpen}
+        aria-label="学习资料与会话侧栏"
+      >
         <button
           type="button"
-          className="sidebar-upload-button"
-          onClick={() => !uploading && inputRef.current?.click()}
-          disabled={uploading}
+          className="sidebar-close-button"
+          onClick={onClose}
+          aria-label="关闭侧栏"
+          title="关闭侧栏"
         >
-          {uploading ? (
-            <Loader2 size={15} className="upload-spinner animate-spin" />
-          ) : (
-            <Upload size={15} />
-          )}
-          上传资料
+          <X size={20} aria-hidden="true" />
         </button>
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          accept={MATERIAL_FILE_ACCEPT}
-          className="hidden"
-          onChange={async (event) => {
-            const input = event.currentTarget;
-            const files = input.files;
-            await onUpload(files);
-            input.value = "";
-          }}
-          aria-label="上传复习资料"
-        />
-        {downloadError && (
-          <div className="sidebar-empty" role="alert">
-            {downloadError}
+        <section className="sidebar-section">
+          <div className="sidebar-section-title">
+            <History size={15} />
+            <span>会话列表</span>
           </div>
-        )}
-        <div className="sidebar-list">
-          {materialsLoading && materials.length === 0 && (
-            <div className="sidebar-empty">正在加载文档</div>
-          )}
-          {!materialsLoading && materials.length === 0 && (
-            <div className="sidebar-empty">上传资料后会显示在这里</div>
-          )}
-          {materials.map((material) => {
-            const selected = materialScope.includes(material.original_filename);
-            return (
-              <div
-                className="material-row"
-                data-active={selected}
-                data-status={material.processing_status}
-                key={material.id}
-              >
-                <button
-                  type="button"
-                  className="material-row-main"
-                  onClick={() => toggleScope(material.original_filename)}
+          <button
+            type="button"
+            className="sidebar-new-button"
+            onClick={handleNewConversation}
+            disabled={isStreaming}
+          >
+            <Plus size={15} />
+            新建复习会话
+          </button>
+          <div className="sidebar-list">
+            {loadingConversations && conversations.length === 0 && (
+              <div className="sidebar-empty">正在加载会话</div>
+            )}
+            {!loadingConversations && conversations.length === 0 && (
+              <div className="sidebar-empty">还没有历史会话</div>
+            )}
+            {conversations.map((conversation) => {
+              const active = conversation.id === conversationId;
+              return (
+                <div
+                  className="sidebar-row"
+                  data-active={active}
+                  key={conversation.id}
                 >
-                  <FileText size={15} />
-                  <span className="min-w-0 flex-1 truncate">
-                    {material.original_filename}
-                  </span>
-                  <span
-                    className="material-status"
-                    title={materialStatusLabel[material.processing_status]}
+                  <button
+                    type="button"
+                    aria-label={`会话 ${conversation.id}`}
+                    className="sidebar-row-main"
+                    onClick={() => switchConversation(conversation.id)}
                   >
-                    {getMaterialStatusIcon(material.processing_status)}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  aria-label={`删除 ${material.original_filename}`}
-                  className="sidebar-icon-button"
-                  onClick={() => {
-                    setMaterialScope(
-                      materialScope.filter(
-                        (filename) => filename !== material.original_filename,
-                      ),
-                    );
-                    onDeleteMaterial(material.id);
-                  }}
+                    <span
+                      className="conversation-title"
+                      title={conversation.title}
+                    >
+                      {conversation.title}
+                    </span>
+                    <span className="conversation-meta">
+                      {conversation.message_count} 条消息
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`删除会话 ${conversation.id}`}
+                    className="sidebar-icon-button"
+                    onClick={() => deleteConversation(conversation.id)}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="sidebar-section">
+          <div className="sidebar-section-title">
+            <FileText size={15} />
+            <span>文档库</span>
+          </div>
+          <button
+            type="button"
+            className="sidebar-upload-button"
+            onClick={() => !uploading && inputRef.current?.click()}
+            disabled={uploading}
+          >
+            {uploading ? (
+              <Loader2 size={15} className="upload-spinner animate-spin" />
+            ) : (
+              <Upload size={15} />
+            )}
+            上传资料
+          </button>
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            accept={MATERIAL_FILE_ACCEPT}
+            className="hidden"
+            onChange={async (event) => {
+              const input = event.currentTarget;
+              const files = input.files;
+              await onUpload(files);
+              input.value = "";
+            }}
+            aria-label="上传复习资料"
+          />
+          {downloadError && (
+            <div className="sidebar-empty" role="alert">
+              {downloadError}
+            </div>
+          )}
+          <div className="sidebar-list">
+            {materialsLoading && materials.length === 0 && (
+              <div className="sidebar-empty">正在加载文档</div>
+            )}
+            {!materialsLoading && materials.length === 0 && (
+              <div className="sidebar-empty">上传资料后会显示在这里</div>
+            )}
+            {materials.map((material) => {
+              const selected = materialScope.includes(
+                material.original_filename,
+              );
+              return (
+                <div
+                  className="material-row"
+                  data-active={selected}
+                  data-status={material.processing_status}
+                  key={material.id}
                 >
-                  <X size={14} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`下载 ${material.original_filename}`}
-                  title="下载资料"
-                  className="sidebar-icon-button"
-                  disabled={material.storage_status !== "available"}
-                  onClick={() => {
-                    void downloadMaterial(material.id);
-                  }}
-                >
-                  <Download size={14} />
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-    </aside>
+                  <button
+                    type="button"
+                    className="material-row-main"
+                    onClick={() => toggleScope(material.original_filename)}
+                  >
+                    <FileText size={15} />
+                    <span className="min-w-0 flex-1 truncate">
+                      {material.original_filename}
+                    </span>
+                    <span
+                      className="material-status"
+                      title={materialStatusLabel[material.processing_status]}
+                    >
+                      {getMaterialStatusIcon(material.processing_status)}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`删除 ${material.original_filename}`}
+                    className="sidebar-icon-button sidebar-icon-button-material-delete"
+                    onClick={() => {
+                      setMaterialScope(
+                        materialScope.filter(
+                          (filename) => filename !== material.original_filename,
+                        ),
+                      );
+                      onDeleteMaterial(material.id);
+                    }}
+                  >
+                    <X size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`下载 ${material.original_filename}`}
+                    title="下载资料"
+                    className="sidebar-icon-button"
+                    disabled={material.storage_status !== "available"}
+                    onClick={() => {
+                      void downloadMaterial(material.id);
+                    }}
+                  >
+                    <Download size={14} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </aside>
+      {isOpen ? (
+        <button
+          type="button"
+          className="sidebar-scrim"
+          onClick={onClose}
+          aria-label="关闭侧栏"
+        />
+      ) : null}
+    </>
   );
 }

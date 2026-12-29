@@ -13,6 +13,7 @@ interface QuizState {
   recordScore: (questionId: string, result: ScoreResult) => void;
   nextQuestion: () => void;
   prevQuestion: () => void;
+  restartQuiz: () => void;
   resetQuiz: () => void;
   setGenerating: (v: boolean) => void;
 }
@@ -36,6 +37,12 @@ export const useQuizStore = create<QuizState>((set) => ({
     })),
   prevQuestion: () =>
     set((s) => ({ currentIndex: Math.max(s.currentIndex - 1, 0) })),
+  restartQuiz: () =>
+    set({
+      currentIndex: 0,
+      answers: {},
+      scores: {},
+    }),
   resetQuiz: () =>
     set({
       questions: [],

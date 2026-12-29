@@ -49,6 +49,7 @@ export function ReviewFilters({
               onClick={() => onStatusChange(option.value)}
               className="review-filter-chip px-3 py-2 text-sm"
               data-selected={status === option.value}
+              aria-pressed={status === option.value}
             >
               {option.label}
             </button>

@@ -1,0 +1,1281 @@
+.workbench {
+  --review-font-ui:
+    "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  --review-font-reading:
+    "Noto Serif SC", "Songti SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --review-bg: #fbfcfa;
+  --review-panel: #ffffff;
+  --review-surface: #f3f7f3;
+  --review-surface-strong: #e7f0e9;
+  --review-ink: #17342d;
+  --review-body: #3f5b50;
+  --review-muted: #5b6f65;
+  --review-line: #d8e3dc;
+  --review-line-strong: #bfd1c6;
+  --review-primary: #216c5a;
+  --review-primary-dark: #164f43;
+  --review-accent: #ad6d28;
+  min-width: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(243 247 243 / 0.72) 0,
+      rgb(251 252 250 / 0) 17rem
+    ),
+    var(--review-bg);
+  color: var(--review-ink);
+  font-family: var(--review-font-ui);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.portalScope {
+  --review-font-ui:
+    "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  --review-font-reading:
+    "Noto Serif SC", "Songti SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --review-panel: #ffffff;
+  --review-surface: #f3f7f3;
+  --review-surface-strong: #e7f0e9;
+  --review-ink: #17342d;
+  --review-body: #3f5b50;
+  --review-muted: #5b6f65;
+  --review-line: #d8e3dc;
+  --review-line-strong: #bfd1c6;
+  --review-primary: #216c5a;
+  --review-primary-dark: #164f43;
+  color: var(--review-ink);
+  font-family: var(--review-font-ui);
+}
+
+.portalScope :global(button),
+.portalScope :global(input),
+.portalScope :global(select),
+.portalScope :global(textarea) {
+  font-family: var(--review-font-ui);
+}
+
+.portalScope :global(button) {
+  min-height: 2.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.portalScope :global(button:focus-visible),
+.portalScope :global(input:focus-visible),
+.portalScope :global(select:focus-visible) {
+  outline: 2px solid var(--review-primary);
+  outline-offset: 3px;
+}
+
+.portalScope :global(button:disabled) {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+}
+
+.portalScope :global(.study-plan-dialog-panel) {
+  border-color: var(--review-line);
+  border-radius: 0.875rem;
+  background: var(--review-panel);
+  color: var(--review-ink);
+  font-family: var(--review-font-ui);
+  box-shadow: 0 18px 48px rgb(23 52 45 / 0.18);
+}
+
+.portalScope :global(.study-plan-dialog-panel) > div:first-child {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--review-line);
+}
+
+.portalScope :global(.study-plan-dialog-panel) h2 {
+  color: var(--review-ink) !important;
+  font-family: var(--review-font-ui);
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.portalScope :global(.study-plan-dialog-panel) p {
+  color: var(--review-muted) !important;
+  line-height: 1.65;
+}
+
+.portalScope :global(.study-plan-dialog-panel) label {
+  color: var(--review-ink) !important;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.portalScope :global(.study-plan-dialog-input) {
+  min-height: 2.75rem;
+  border-color: var(--review-line-strong);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--review-ink);
+  font-size: 0.9rem;
+}
+
+.portalScope :global(.study-plan-dialog-input):focus-visible {
+  border-color: var(--review-primary);
+  box-shadow: 0 0 0 3px rgb(33 108 90 / 0.13);
+}
+
+.portalScope :global(.review-primary-button) {
+  border: 1px solid var(--review-primary);
+  background: var(--review-primary);
+  color: #fff;
+}
+
+.portalScope :global(.review-primary-button):hover:not(:disabled) {
+  border-color: var(--review-primary-dark);
+  background: var(--review-primary-dark);
+  box-shadow: 0 3px 9px rgb(22 79 67 / 0.16);
+  transform: translateY(-1px);
+}
+
+.portalScope :global(.review-primary-button):active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(0) scale(0.985);
+}
+
+.portalScope :global(.review-icon-button) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--review-muted);
+}
+
+.portalScope :global(.review-icon-button):hover:not(:disabled) {
+  background: var(--review-surface);
+  color: var(--review-primary-dark);
+}
+
+.portalScope :global(.study-plan-day-card) {
+  border-color: var(--review-line);
+  border-radius: 0.625rem;
+  background: var(--review-surface);
+}
+
+.portalScope :global(.study-plan-day-card) h3 {
+  color: var(--review-ink) !important;
+  font-family: var(--review-font-ui);
+  font-weight: 650;
+}
+
+.portalScope :global(.study-plan-day-card) p,
+.portalScope :global(.study-plan-day-card) li {
+  color: var(--review-body) !important;
+  font-family: var(--review-font-reading);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.portalScope :global(.study-plan-day-card) ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.portalScope :global(.study-plan-day-card) li::marker {
+  color: var(--review-primary);
+}
+
+.portalScope :global(.study-plan-dialog-error),
+.portalScope :global(.study-plan-dialog-panel) :global([role="alert"]) {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #e5c2b8;
+  border-radius: 0.5rem;
+  background: #fff5f1;
+  color: #853f31;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.content :global(button),
+.content :global(input),
+.content :global(select),
+.content :global(textarea) {
+  font-family: var(--review-font-ui);
+}
+
+.content :global(button) {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.content :global(button:focus-visible),
+.content :global(select:focus-visible),
+.content :global(input:focus-visible),
+.content :global(textarea:focus-visible) {
+  outline: 2px solid var(--review-primary);
+  outline-offset: 3px;
+}
+
+.content :global(button:disabled) {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+}
+
+.content {
+  width: min(100%, 1240px) !important;
+  max-width: 1240px;
+  padding: clamp(1.5rem, 3.5vw, 3.25rem) clamp(1rem, 3.5vw, 3.25rem) 4rem;
+}
+
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 0 0 1.45rem;
+  border-bottom: 1px solid var(--review-line-strong);
+}
+
+.intro > div {
+  min-width: 0;
+}
+
+.sectionLabel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.55rem;
+  margin-bottom: 0.65rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--review-line-strong);
+  border-radius: 0.375rem;
+  background: var(--review-surface);
+  color: var(--review-primary);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.intro h2 {
+  margin: 0 0 0.35rem;
+  color: var(--review-ink);
+  font-family: var(--review-font-ui);
+  font-size: clamp(1.9rem, 3vw, 2.55rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+.intro p {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--review-body);
+  font-family: var(--review-font-ui);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.introCount {
+  flex: 0 0 auto;
+  padding-bottom: 0.35rem;
+  color: var(--review-muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.content :global(.review-summary-panel) {
+  position: relative;
+  align-items: stretch;
+  gap: 0.75rem 1rem;
+  margin-top: 1.15rem;
+  padding: 0.8rem 0.95rem;
+  border-color: var(--review-line);
+  border-radius: 0.875rem;
+  background: var(--review-panel);
+  box-shadow: 0 2px 8px rgb(23 52 45 / 0.035);
+}
+
+.content :global(.review-summary-panel)::before {
+  display: none;
+}
+
+.content :global(.review-summary-panel) > div:first-child {
+  flex: 1 1 27rem;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+}
+
+.content :global(.review-summary-metric) {
+  min-width: 6.75rem;
+  padding: 0.35rem 0.85rem;
+  border-right: 1px solid var(--review-line);
+  border-radius: 0;
+}
+
+.content :global(.review-summary-metric):first-child {
+  padding-left: 0.65rem;
+}
+
+.content :global(.review-summary-metric):last-child {
+  border-right: 0;
+}
+
+.content :global(.review-summary-label) {
+  display: block;
+  margin-bottom: 0.18rem;
+  color: var(--review-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.content :global(.review-summary-value) {
+  display: block;
+  font-family: var(--review-font-ui);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.content :global(.review-summary-panel) > div:last-child {
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.content :global(.review-summary-panel) button,
+.content :global(.review-filter-panel) button,
+.content :global(.mistake-detail-panel) button,
+.content :global(.review-export-panel) button,
+.content :global(.weak-concept-panel) button {
+  min-height: 2.65rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.content :global(.review-primary-button) {
+  border: 1px solid var(--review-primary);
+  background: var(--review-primary);
+  color: #fff;
+}
+
+.content :global(.review-primary-button):hover:not(:disabled) {
+  border-color: var(--review-primary-dark);
+  background: var(--review-primary-dark);
+  box-shadow: 0 3px 9px rgb(22 79 67 / 0.16);
+  transform: translateY(-1px);
+}
+
+.content :global(.review-primary-button):active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(0) scale(0.985);
+}
+
+.content :global(.review-secondary-button) {
+  border-color: var(--review-line-strong);
+  background: var(--review-panel);
+  color: var(--review-primary-dark);
+}
+
+.content :global(.review-secondary-button):hover:not(:disabled) {
+  border-color: var(--review-primary);
+  background: var(--review-surface);
+  color: var(--review-primary-dark);
+  transform: translateY(-1px);
+}
+
+.content :global(.review-secondary-button):active:not(:disabled) {
+  background: var(--review-surface-strong);
+  transform: translateY(0) scale(0.985);
+}
+
+.content > .layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 17.5rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.15rem, 2vw, 1.9rem);
+  margin-top: 1.25rem;
+}
+
+.navigationColumn {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.85rem;
+}
+
+.filtersColumn {
+  min-width: 0;
+}
+
+.content :global(.review-filter-panel) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem 0.6rem;
+  padding: 0.9rem;
+  border-color: var(--review-line);
+  border-radius: 0.75rem;
+  background: var(--review-surface);
+  box-shadow: none;
+}
+
+.content :global(.review-filter-panel) > * {
+  min-width: 0;
+  margin-block: 0;
+}
+
+.content :global(.review-filter-panel) > div:first-child {
+  grid-column: 1 / -1;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--review-line);
+}
+
+.content :global(.review-filter-panel) > label:first-of-type,
+.content :global(.review-filter-panel) > button:last-child {
+  grid-column: 1 / -1;
+}
+
+.content :global(.review-filter-panel) p,
+.content :global(.review-filter-panel) label > span {
+  color: var(--review-muted) !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+.content :global(.review-filter-panel) :global(.grid.grid-cols-2) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.content :global(.review-filter-chip) {
+  min-height: 2.2rem;
+  padding-inline: 0.55rem;
+  border-color: transparent;
+  border-radius: 0.5rem;
+  background: var(--review-panel);
+  color: var(--review-body);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.content :global(.review-filter-chip):hover:not(:disabled) {
+  border-color: var(--review-line-strong);
+  background: var(--review-surface);
+  color: var(--review-primary-dark);
+  transform: translateY(-1px);
+}
+
+.content :global(.review-filter-chip)[data-selected="true"] {
+  border-color: var(--review-primary);
+  background: var(--review-surface-strong);
+  color: var(--review-primary-dark);
+  font-weight: 700;
+}
+
+.content
+  :global(.review-filter-chip)[data-selected="true"]:hover:not(:disabled) {
+  border-color: var(--review-primary-dark);
+  background: #dcebe0;
+}
+
+.content :global(.review-filter-chip):active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.content :global(.review-filter-search),
+.content :global(.review-filter-panel) select {
+  min-height: 2.45rem;
+  border-color: var(--review-line-strong);
+  border-radius: 0.5rem;
+  background: var(--review-panel);
+  color: var(--review-body);
+  font-size: 0.84rem;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.content :global(.review-filter-panel) select {
+  padding-inline: 0.65rem;
+  color: var(--review-body);
+}
+
+.content :global(.review-filter-search):focus-within,
+.content :global(.review-filter-panel) select:focus-visible {
+  border-color: var(--review-primary);
+  box-shadow: 0 0 0 3px rgb(33 108 90 / 0.13);
+}
+
+.content :global(.review-filter-panel) > button:last-child {
+  border-style: dashed;
+  background: transparent;
+  color: var(--review-muted);
+}
+
+.content
+  :global(.review-filter-panel)
+  > button:last-child:hover:not(:disabled) {
+  border-style: solid;
+  background: var(--review-panel);
+  color: var(--review-primary-dark);
+}
+
+.content :global(.mistake-list-column) {
+  min-width: 0;
+}
+
+.content :global(.mistake-list-heading) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.1rem 0.5rem;
+  border-bottom: 1px solid var(--review-line-strong);
+}
+
+.content :global(.mistake-list-heading) h2 {
+  margin: 0;
+  color: var(--review-ink);
+  font-family: var(--review-font-ui);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.content :global(.mistake-list-heading) span {
+  color: var(--review-muted);
+  font-size: 0.78rem;
+}
+
+.content :global(.mistake-list-refresh-status) {
+  margin: 0.55rem 0 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--review-surface);
+  color: var(--review-muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.content :global(.mistake-list-column) > :global(.space-y-2) {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+
+.content :global(.mistake-list-column) > :global(.space-y-2) > * {
+  margin-block: 0;
+}
+
+.content :global(.mistake-list-item) {
+  padding: 0.85rem 0.9rem;
+  border-color: var(--review-line);
+  border-radius: 0.625rem;
+  background: var(--review-panel);
+  box-shadow: 0 1px 3px rgb(23 52 45 / 0.025);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.content :global(.mistake-list-item):hover,
+.content :global(.mistake-list-item)[data-selected="true"] {
+  border-color: var(--review-primary);
+  background: var(--review-surface);
+  box-shadow: 0 4px 12px rgb(23 52 45 / 0.06);
+}
+
+.content :global(.mistake-list-item):hover {
+  transform: translateY(-1px);
+}
+
+.content :global(.mistake-list-item):has(:focus-visible) {
+  border-color: var(--review-primary);
+  box-shadow: 0 0 0 3px rgb(33 108 90 / 0.13);
+}
+
+.content :global(.mistake-list-item)[data-selected="true"] {
+  box-shadow: inset 0.2rem 0 0 var(--review-primary);
+}
+
+.content :global(.mistake-list-select) {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.content :global(.mistake-list-header) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.content :global(.mistake-list-main) {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.content :global(.mistake-list-title) {
+  display: block;
+  color: var(--review-ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+.content :global(.mistake-list-meta) {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--review-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.content :global(.mistake-list-select):hover:not(:disabled) {
+  transform: none;
+}
+
+.content :global(.mistake-list-select):focus-visible {
+  border-radius: 0.375rem;
+  outline: 2px solid var(--review-primary);
+  outline-offset: 3px;
+}
+
+.content :global(.mistake-list-item) :global(.mistake-list-title) {
+  color: var(--review-ink) !important;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.content :global(.mistake-list-last-wrong) {
+  display: block;
+  margin-top: 0.55rem;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.content :global(.mistake-list-item) :global(.review-status-badge) {
+  border-color: var(--review-line-strong);
+  border-radius: 0.375rem;
+  background: var(--review-surface);
+  color: var(--review-primary-dark) !important;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.content :global(.mistake-list-item) :global(.mistake-list-retest) {
+  display: block;
+  min-height: 2rem;
+  margin-top: 0.5rem;
+  padding-inline: 0.5rem;
+  color: var(--review-primary);
+  font-size: 0.75rem;
+}
+
+.content :global(.mistake-list-empty) {
+  min-height: 15rem;
+  border-radius: 0.625rem;
+  background: var(--review-panel);
+  color: var(--review-muted);
+}
+
+.content :global(.mistake-list-empty-icon),
+.content :global(.mistake-detail-empty-icon) {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.85rem;
+  place-items: center;
+  border: 1px solid var(--review-line-strong);
+  border-radius: 0.625rem;
+  background: var(--review-surface-strong);
+  color: var(--review-primary);
+}
+
+.content :global(.mistake-list-empty) strong {
+  color: var(--review-ink);
+  font-family: var(--review-font-ui);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.content :global(.mistake-list-empty) p {
+  margin-top: 0.45rem;
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.support {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.content :global(.weak-concept-panel),
+.content :global(.review-export-panel) {
+  padding: 1rem;
+  border-color: var(--review-line);
+  border-radius: 0.75rem;
+  box-shadow: none;
+}
+
+.content :global(.weak-concept-panel) h2,
+.content :global(.review-export-panel) h2 {
+  color: var(--review-ink) !important;
+  font-family: var(--review-font-ui);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.content :global(.weak-concept-panel) :global(.review-item) {
+  padding: 0.75rem;
+  border-color: var(--review-line);
+  border-radius: 0.625rem;
+  background: var(--review-surface);
+}
+
+.content :global(.weak-concept-panel) :global(.review-item):hover {
+  border-color: var(--review-line-strong);
+  background: var(--review-surface-strong);
+}
+
+.content :global(.weak-concept-panel) :global(.review-item) p {
+  color: var(--review-ink) !important;
+}
+
+.content :global(.weak-concept-panel) :global(.review-item) p + p {
+  color: var(--review-muted) !important;
+}
+
+.content :global(.weak-concept-panel) :global(.weak-concept-retest) {
+  min-height: 2.2rem;
+  background: transparent;
+  color: var(--review-primary);
+}
+
+.content :global(.review-export-panel) {
+  background: var(--review-surface);
+}
+
+.content :global(.review-export-button) {
+  min-height: 2.2rem;
+  padding-inline: 0.45rem;
+  color: var(--review-primary);
+  font-size: 0.78rem;
+}
+
+.content :global(.review-export-preview) {
+  max-height: 11rem;
+  border-color: var(--review-line);
+  border-radius: 0.5rem;
+  background: var(--review-panel);
+  color: var(--review-body);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.detailColumn {
+  min-width: 0;
+}
+
+.content :global(.mistake-detail-panel) {
+  min-height: 38rem;
+  padding: clamp(1.1rem, 1.8vw, 1.6rem);
+  border-color: var(--review-line);
+  border-radius: 0.875rem;
+  background: var(--review-panel);
+  box-shadow: 0 2px 8px rgb(23 52 45 / 0.035);
+}
+
+.content :global(.mistake-detail-panel) > div:first-child {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--review-line);
+}
+
+.content :global(.mistake-detail-panel) > div:first-child > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.content :global(.mistake-detail-panel) > div:first-child p {
+  color: var(--review-muted) !important;
+  font-size: 0.78rem;
+}
+
+.content :global(.mistake-detail-panel) > div:first-child h2 {
+  max-width: 48rem;
+  color: var(--review-ink) !important;
+  font-family: var(--review-font-ui);
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.content :global(.mistake-detail-panel) > div:first-child .review-status-badge {
+  border-color: var(--review-primary);
+  border-radius: 0.375rem;
+  background: var(--review-surface-strong);
+  color: var(--review-primary-dark) !important;
+}
+
+.content :global(.mistake-detail-panel) :global(.mistake-answer-block) {
+  min-width: 0;
+  min-height: 5.75rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.625rem;
+  background: var(--review-surface);
+  overflow-wrap: anywhere;
+}
+
+.content
+  :global(.mistake-detail-panel)
+  :global(.mistake-answer-block)[data-tone="wrong"] {
+  border-color: rgb(181 94 80 / 0.42);
+  background: #fff7f3;
+}
+
+.content
+  :global(.mistake-detail-panel)
+  :global(.mistake-answer-block)[data-tone="correct"] {
+  border-color: rgb(45 125 92 / 0.38);
+  background: #f2f8f3;
+}
+
+.content
+  :global(.mistake-detail-panel)
+  :global(.mistake-answer-block)
+  p:last-child {
+  color: var(--review-ink) !important;
+  font-family: var(--review-font-reading);
+  font-size: 0.98rem;
+  line-height: 1.8;
+}
+
+.content :global(.mistake-detail-panel) :global(.mistake-explanation-block),
+.content :global(.mistake-detail-panel) :global(.mistake-history-block) {
+  padding: 0.9rem 1rem;
+  border-color: var(--review-line);
+  border-radius: 0.625rem;
+  background: var(--review-surface);
+}
+
+.content :global(.mistake-detail-panel) :global(.mistake-explanation-block) h3,
+.content :global(.mistake-detail-panel) :global(.mistake-history-block) h3 {
+  color: var(--review-ink) !important;
+  font-family: var(--review-font-ui);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.content :global(.mistake-detail-panel) :global(.mistake-explanation-block) p {
+  max-width: 72ch;
+  color: var(--review-body) !important;
+  font-family: var(--review-font-reading);
+  font-size: 0.98rem;
+  line-height: 1.9 !important;
+}
+
+.content :global(.mistake-detail-panel) label > span {
+  color: var(--review-ink) !important;
+  font-family: var(--review-font-ui);
+  font-size: 1rem;
+}
+
+.content :global(.mistake-detail-note) {
+  min-height: 6rem;
+  border-color: var(--review-line-strong);
+  border-radius: 0.5rem;
+  background: var(--review-panel);
+  color: var(--review-body);
+  font-family: var(--review-font-reading);
+  font-size: 0.98rem;
+  line-height: 1.8;
+}
+
+.content :global(.mistake-detail-note):focus {
+  border-color: var(--review-primary);
+  box-shadow: 0 0 0 3px rgb(33 108 90 / 0.13);
+}
+
+.content :global(.mistake-detail-note)::placeholder {
+  color: #819087;
+}
+
+.content :global(.mistake-meta-block) {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--review-line);
+  border-bottom: 1px solid var(--review-line);
+  color: var(--review-muted) !important;
+  line-height: 1.65;
+}
+
+.content :global(.mistake-history-block) {
+  color: var(--review-muted) !important;
+}
+
+.content :global(.mistake-detail-actions) {
+  display: grid;
+  gap: 0.7rem;
+  padding-top: 0.1rem;
+}
+
+.content :global(.mistake-detail-actions) button {
+  min-height: 2.65rem;
+}
+
+.content :global(.mistake-detail-primary-actions) {
+  gap: 0.5rem;
+}
+
+.content :global(.mistake-detail-primary-actions) button {
+  justify-content: center;
+  min-width: 8.25rem;
+}
+
+.content :global(.mistake-detail-operation-status) {
+  display: block;
+  margin-top: 0;
+  color: var(--review-muted);
+  font-size: 0.82rem;
+}
+
+.content :global(.mistake-detail-utility-actions) {
+  gap: 0.4rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--review-line);
+}
+
+.content :global(.mistake-detail-utility-actions) button {
+  min-height: 2.35rem;
+  padding-inline: 0.7rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--review-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.content :global(.mistake-detail-utility-actions) button:hover:not(:disabled) {
+  border-color: var(--review-line);
+  background: var(--review-surface);
+  color: var(--review-primary-dark);
+}
+
+.content :global(.daily-review-panel) {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+  padding: clamp(1rem, 1.8vw, 1.4rem);
+  border-color: var(--review-line);
+  border-top: 2px solid var(--review-accent);
+  border-radius: 0.875rem;
+  background: var(--review-panel);
+  box-shadow: 0 2px 8px rgb(23 52 45 / 0.035);
+}
+
+.content :global(.daily-review-panel) > * {
+  min-width: 0;
+  margin-block: 0;
+}
+
+.content :global(.daily-review-panel) > div:first-child {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--review-line);
+}
+
+.content :global(.daily-review-panel) > div:first-child h2 {
+  color: var(--review-ink) !important;
+  font-family: var(--review-font-ui);
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.content :global(.daily-review-panel) > div:first-child p {
+  margin-top: 0.2rem;
+  color: var(--review-muted) !important;
+  font-size: 0.78rem;
+}
+
+.content :global(.daily-review-heading) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.content :global(.daily-review-progress-label) {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--review-line);
+  border-radius: 999px;
+  background: var(--review-surface);
+  color: var(--review-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.content :global(.daily-review-progress) {
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--review-surface-strong);
+}
+
+.content :global(.daily-review-progress) span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--review-primary);
+  transform-origin: left center;
+  transition: transform 180ms ease-out;
+}
+
+.content :global(.daily-review-question) {
+  max-width: 72ch;
+  color: var(--review-ink) !important;
+  font-family: var(--review-font-reading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.content :global(.daily-review-close) {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border-radius: 0.5rem;
+}
+
+.content :global(.daily-review-answer-grid) {
+  gap: 0.75rem;
+}
+
+.content :global(.daily-review-answer) {
+  min-width: 0;
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.625rem;
+  background: var(--review-surface);
+  overflow-wrap: anywhere;
+}
+
+.content :global(.daily-review-answer) p + p {
+  margin-top: 0.3rem;
+  color: var(--review-ink);
+  font-family: var(--review-font-reading);
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+
+.content :global(.daily-review-reveal) {
+  justify-self: start;
+  min-height: 2.65rem;
+}
+
+.content :global(.daily-review-note) {
+  min-height: 5rem;
+  padding: 0.75rem 0.85rem;
+  border-color: var(--review-line-strong);
+  border-radius: 0.5rem;
+  background: var(--review-panel);
+  color: var(--review-body);
+  font-family: var(--review-font-reading);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.content :global(.daily-review-note):focus-visible {
+  border-color: var(--review-primary);
+  box-shadow: 0 0 0 3px rgb(33 108 90 / 0.13);
+}
+
+.content :global(.daily-review-actions) {
+  gap: 0.5rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--review-line);
+}
+
+.content :global(.daily-review-action) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 8rem;
+  min-height: 2.65rem;
+}
+
+.content :global(.daily-review-panel) :global(.review-operation-feedback) {
+  margin-top: 0;
+}
+
+.content :global(.review-operation-feedback) {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--review-line);
+  border-radius: 0.625rem;
+  background: var(--review-panel);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.content :global(.review-operation-feedback)[data-tone="success"] {
+  border-color: #bfd7c7;
+  border-top: 2px solid var(--review-primary);
+  background: #f0f7f1;
+  color: #285f47;
+}
+
+.content :global(.review-operation-feedback)[data-tone="error"] {
+  border-color: #e5c2b8;
+  border-top: 2px solid #b45f4e;
+  background: #fff5f1;
+  color: #853f31;
+}
+
+.content :global(.review-export-feedback) {
+  margin-top: 0.15rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--review-line);
+  border-radius: 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.content :global(.review-export-feedback)[data-tone="success"] {
+  border-color: #bfd7c7;
+  background: #f0f7f1;
+  color: #285f47;
+}
+
+.content :global(.review-export-feedback)[data-tone="error"] {
+  border-color: #e5c2b8;
+  background: #fff5f1;
+  color: #853f31;
+}
+
+.content :global(.review-load-error) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.2rem;
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #e5c2b8;
+  border-radius: 0.625rem;
+  background: #fff5f1;
+  color: #853f31;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  box-shadow: 0 2px 8px rgb(23 52 45 / 0.035);
+}
+
+.content :global(.review-load-error) > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.content :global(.review-load-error) button {
+  flex: 0 0 auto;
+  min-height: 2.2rem;
+  padding-inline: 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  color: inherit;
+  font-weight: 600;
+}
+
+.content :global(.review-load-error) button:hover:not(:disabled) {
+  background: rgb(133 63 49 / 0.08);
+}
+
+.content :global(.mistake-detail-empty) {
+  min-height: 20rem !important;
+  border-style: dashed;
+  background: var(--review-surface);
+  color: var(--review-muted);
+  font-family: var(--review-font-ui);
+  font-size: 0.95rem;
+}
+
+.content :global(.mistake-detail-empty-content) {
+  display: flex;
+  max-width: 19rem;
+  flex-direction: column;
+  align-items: center;
+}
+
+.content :global(.mistake-detail-empty-icon) {
+  margin-bottom: 0.75rem;
+}
+
+.content :global(.mistake-detail-empty-content) strong {
+  color: var(--review-ink);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.content :global(.mistake-detail-empty-content) p {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 1280px) {
+  .content {
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .content :global(.review-summary-panel) > div:last-child {
+    justify-content: flex-start;
+    width: 100%;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--review-line);
+  }
+
+  .content :global(.review-filter-panel) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content :global(button),
+  .content :global(.review-filter-chip),
+  .content :global(.mistake-list-item) {
+    scroll-behavior: auto;
+    transition-duration: 0.01ms;
+  }
+
+  .content :global(.daily-review-progress) span {
+    transition-duration: 0.01ms;
+  }
+}
