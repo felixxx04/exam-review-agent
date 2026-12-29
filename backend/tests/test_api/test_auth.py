@@ -182,6 +182,34 @@ async def test_invalid_authorization_header_is_rejected(auth_environment):
 
 
 @pytest.mark.asyncio
+async def test_unauthenticated_user_cannot_list_admin_resources(auth_environment):
+    client, _, _ = auth_environment
+
+    invites = await client.get("/api/admin/invites")
+    users = await client.get("/api/admin/users")
+
+    assert invites.status_code == 401
+    assert users.status_code == 401
+    assert invites.json()["error"]["code"] == "AUTH_REQUIRED"
+    assert users.json()["error"]["code"] == "AUTH_REQUIRED"
+
+
+@pytest.mark.asyncio
+async def test_admin_mutations_require_csrf_for_cookie_sessions(auth_environment):
+    client, db_session, admin = auth_environment
+    created = await AuthService(db_session).create_invite(actor=admin)
+
+    await _login_admin(client)
+    response = await client.patch(
+        f"/api/auth/invites/{created.invite.id}",
+        json={"disabled": True},
+    )
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "CSRF_FAILED"
+
+
+@pytest.mark.asyncio
 async def test_refresh_rotates_cookies_and_logout_revokes_session(auth_environment):
     client, _, _ = auth_environment
     await _login_admin(client)

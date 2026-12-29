@@ -50,6 +50,25 @@ class InviteResponse(BaseModel):
     disabled_at: datetime.datetime | None
 
 
+class AdminInviteResponse(BaseModel):
+    """Invite metadata safe for administrative listings.
+
+    The raw invite code and its hash are intentionally absent. The raw code is
+    only returned by the one-time create endpoint.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    created_by_user_id: int | None
+    max_uses: int
+    use_count: int
+    expires_at: datetime.datetime
+    disabled_at: datetime.datetime | None
+    last_used_at: datetime.datetime | None
+    created_at: datetime.datetime
+
+
 class InviteUpdateRequest(BaseModel):
     disabled: bool
 

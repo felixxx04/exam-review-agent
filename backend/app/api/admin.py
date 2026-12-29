@@ -6,13 +6,56 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.dependencies import get_job_service
 from app.core.auth import AuthenticatedUser, require_admin
 from app.db.database import get_db
-from app.db.models import MaterialJobStatus
+from app.db.models import MaterialJobStatus, User
+from app.schemas.auth import AdminInviteResponse, UserResponse
 from app.schemas.common import ApiResponse
 from app.schemas.material_jobs import MaterialJobPriorityRequest, MaterialJobResponse
+from app.services.auth_service import AuthService, ForbiddenError
 from app.services.job_service import JobService
 
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
+
+
+@router.get("/invites")
+async def list_invites(
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=100),
+    current: AuthenticatedUser = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    actor = await db.get(User, current.id)
+    if actor is None:
+        raise ForbiddenError()
+    invites, total = await AuthService(db).list_invites(
+        actor=actor, offset=offset, limit=limit
+    )
+    data = [
+        AdminInviteResponse.model_validate(invite).model_dump(mode="json")
+        for invite in invites
+    ]
+    return ApiResponse.ok(
+        data=data, meta={"total": total, "offset": offset, "limit": limit}
+    )
+
+
+@router.get("/users")
+async def list_users(
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, ge=1, le=100),
+    current: AuthenticatedUser = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    actor = await db.get(User, current.id)
+    if actor is None:
+        raise ForbiddenError()
+    users, total = await AuthService(db).list_users(
+        actor=actor, offset=offset, limit=limit
+    )
+    data = [UserResponse.model_validate(user).model_dump(mode="json") for user in users]
+    return ApiResponse.ok(
+        data=data, meta={"total": total, "offset": offset, "limit": limit}
+    )
 
 
 @router.get("/material-jobs")

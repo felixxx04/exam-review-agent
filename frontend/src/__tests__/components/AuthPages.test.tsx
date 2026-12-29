@@ -93,6 +93,24 @@ describe("authentication pages", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it("blocks registration when the username is shorter than three characters", async () => {
+    const user = userEvent.setup();
+    render(<RegisterPage />);
+
+    await user.type(screen.getByLabelText("用户名"), "kk");
+    await user.type(screen.getByLabelText("显示名称"), "期末复习者");
+    await user.type(screen.getByLabelText("邀请码"), "invite-code");
+    await user.type(screen.getByLabelText("密码"), "Student-pass-123");
+    await user.type(screen.getByLabelText("确认密码"), "Student-pass-123");
+    await user.click(screen.getByRole("button", { name: "创建账号" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "用户名至少需要 3 个字符",
+    );
+    expect(api.auth.register).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it("shows a recoverable registration error", async () => {
     vi.mocked(api.auth.register).mockRejectedValue(new Error("邀请码不可用"));
     const user = userEvent.setup();

@@ -26,6 +26,14 @@ export default function RegisterPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (username.trim().length < 3) {
+      setError("用户名至少需要 3 个字符");
+      return;
+    }
+    if (username.trim().length > 32) {
+      setError("用户名最多只能有 32 个字符");
+      return;
+    }
     if (password !== confirmation) {
       setError("两次输入的密码不一致");
       return;
@@ -53,24 +61,27 @@ export default function RegisterPage() {
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         <div className="auth-field-row">
-          <label className="auth-field">
+          <label className="auth-field" htmlFor="register-username">
             <span>用户名</span>
             <span className="auth-input-shell">
               <UserRound size={18} aria-hidden="true" />
               <input
+                id="register-username"
                 name="username"
                 autoComplete="username"
+                maxLength={32}
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 required
               />
             </span>
           </label>
-          <label className="auth-field">
+          <label className="auth-field" htmlFor="register-display-name">
             <span>显示名称</span>
             <span className="auth-input-shell">
               <BadgeCheck size={18} aria-hidden="true" />
               <input
+                id="register-display-name"
                 name="displayName"
                 autoComplete="name"
                 value={displayName}
@@ -80,11 +91,12 @@ export default function RegisterPage() {
             </span>
           </label>
         </div>
-        <label className="auth-field">
+        <label className="auth-field" htmlFor="register-invite-code">
           <span>邀请码</span>
           <span className="auth-input-shell">
             <Ticket size={18} aria-hidden="true" />
             <input
+              id="register-invite-code"
               name="inviteCode"
               autoComplete="off"
               value={inviteCode}
@@ -94,26 +106,32 @@ export default function RegisterPage() {
           </span>
         </label>
         <div className="auth-field-row">
-          <label className="auth-field">
-            <span>密码</span>
+          <div className="auth-field">
+            <label htmlFor="register-password">密码</label>
             <span className="auth-input-shell">
               <LockKeyhole size={18} aria-hidden="true" />
               <input
+                id="register-password"
                 name="password"
                 type="password"
                 autoComplete="new-password"
                 minLength={10}
+                aria-describedby="register-password-help"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 required
               />
             </span>
-          </label>
-          <label className="auth-field">
+            <span id="register-password-help" className="auth-help">
+              至少 10 个字符，并与确认密码保持一致。
+            </span>
+          </div>
+          <label className="auth-field" htmlFor="register-confirmation">
             <span>确认密码</span>
             <span className="auth-input-shell">
               <LockKeyhole size={18} aria-hidden="true" />
               <input
+                id="register-confirmation"
                 name="confirmation"
                 type="password"
                 autoComplete="new-password"
@@ -126,7 +144,7 @@ export default function RegisterPage() {
           </label>
         </div>
         {error ? (
-          <p className="auth-error" role="alert">
+          <p id="register-error" className="auth-error" role="alert">
             {error}
           </p>
         ) : null}

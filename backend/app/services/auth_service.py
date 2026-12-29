@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 from jose import JWTError, jwt
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -59,6 +59,13 @@ class ForbiddenError(AppException):
 class ResourceNotFoundError(AppException):
     def __init__(self) -> None:
         super().__init__("Resource not found", "NOT_FOUND")
+
+
+class AdminAccountProtectionError(AppException):
+    def __init__(
+        self, message: str = "At least one enabled administrator must remain"
+    ) -> None:
+        super().__init__(message, "CONFLICT")
 
 
 @dataclass(frozen=True)
@@ -165,6 +172,34 @@ class AuthService:
         await self.db.commit()
         await self.db.refresh(invite)
         return invite
+
+    async def list_invites(
+        self, *, actor: User, offset: int = 0, limit: int = 50
+    ) -> tuple[list[InviteCode], int]:
+        self._require_admin(actor)
+        total = int(
+            (await self.db.execute(select(func.count(InviteCode.id)))).scalar_one()
+        )
+        result = await self.db.execute(
+            select(InviteCode)
+            .order_by(InviteCode.created_at.desc(), InviteCode.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(result.scalars().all()), total
+
+    async def list_users(
+        self, *, actor: User, offset: int = 0, limit: int = 50
+    ) -> tuple[list[User], int]:
+        self._require_admin(actor)
+        total = int((await self.db.execute(select(func.count(User.id)))).scalar_one())
+        result = await self.db.execute(
+            select(User)
+            .order_by(User.created_at.desc(), User.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(result.scalars().all()), total
 
     async def register(
         self,
@@ -348,12 +383,35 @@ class AuthService:
         storage_limit_bytes: int | None = None,
     ) -> User:
         self._require_admin(actor)
-        result = await self.db.execute(
-            select(User).where(User.id == user_id).with_for_update()
-        )
-        user = result.scalar_one_or_none()
+        if disabled is True:
+            # Lock every administrator in one deterministic query before
+            # loading the target, so concurrent status changes cannot acquire
+            # administrator locks in opposite orders.
+            admin_rows = list(
+                (
+                    await self.db.scalars(
+                        select(User)
+                        .where(User.role == "admin")
+                        .order_by(User.id)
+                        .with_for_update()
+                    )
+                ).all()
+            )
+            user = next((admin for admin in admin_rows if admin.id == user_id), None)
+            if user is None:
+                user = await self.db.scalar(select(User).where(User.id == user_id))
+        else:
+            user = await self.db.scalar(select(User).where(User.id == user_id).with_for_update())
         if user is None:
             raise ResourceNotFoundError()
+
+        if disabled is True and user.role == "admin" and not user.is_disabled:
+            if user.id == actor.id:
+                raise AdminAccountProtectionError(
+                    "Administrators cannot disable their own account"
+                )
+            if sum(not admin.is_disabled for admin in admin_rows) <= 1:
+                raise AdminAccountProtectionError()
 
         if file_limit is not None:
             user.file_limit = file_limit

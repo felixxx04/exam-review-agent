@@ -38,11 +38,12 @@ export default function LoginPage() {
       alternateHref="/register"
     >
       <form className="auth-form" onSubmit={handleSubmit}>
-        <label className="auth-field">
+        <label className="auth-field" htmlFor="login-username">
           <span>用户名</span>
           <span className="auth-input-shell">
             <UserRound size={18} aria-hidden="true" />
             <input
+              id="login-username"
               name="username"
               autoComplete="username"
               value={username}
@@ -51,11 +52,12 @@ export default function LoginPage() {
             />
           </span>
         </label>
-        <label className="auth-field">
+        <label className="auth-field" htmlFor="login-password">
           <span>密码</span>
           <span className="auth-input-shell">
             <LockKeyhole size={18} aria-hidden="true" />
             <input
+              id="login-password"
               name="password"
               type="password"
               autoComplete="current-password"
@@ -66,7 +68,7 @@ export default function LoginPage() {
           </span>
         </label>
         {error ? (
-          <p className="auth-error" role="alert">
+          <p id="login-error" className="auth-error" role="alert">
             {error}
           </p>
         ) : null}

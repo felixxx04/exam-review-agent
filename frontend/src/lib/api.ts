@@ -72,6 +72,48 @@ export interface AuthUser {
   created_at: string;
 }
 
+export interface AdminUser extends AuthUser {
+  file_limit: number;
+  storage_limit_bytes: number;
+}
+
+export interface AdminInvite {
+  id: number;
+  max_uses: number;
+  use_count: number;
+  expires_at: string;
+  disabled_at: string | null;
+  created_at?: string;
+}
+
+export interface CreatedAdminInvite extends AdminInvite {
+  code: string;
+}
+
+export interface AdminMaterialJob {
+  public_id: string;
+  material_id: number;
+  status: string;
+  progress_percent: number;
+  current_step: string | null;
+  attempt_count: number;
+  max_attempts: number;
+  priority: number;
+  available_at: string;
+  error_code: string | null;
+  error_message: string | null;
+  created_at: string;
+  started_at?: string | null;
+  completed_at?: string | null;
+}
+
+export interface AdminList<T> {
+  items: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 export interface AuthSession {
   user: AuthUser;
   access_expires_at: string;
@@ -112,9 +154,14 @@ function rawFetch(input: RequestInfo | URL, init: RequestInit = {}) {
   });
 }
 
-function isAuthEndpoint(input: RequestInfo | URL): boolean {
+function isSessionEndpoint(input: RequestInfo | URL): boolean {
   const url = new URL(String(input), "http://local");
-  return url.pathname.startsWith("/api/auth/");
+  return [
+    "/api/auth/login",
+    "/api/auth/register",
+    "/api/auth/refresh",
+    "/api/auth/logout",
+  ].includes(url.pathname);
 }
 
 export function signalAuthRequired(): void {
@@ -138,7 +185,7 @@ export function refreshSession(): Promise<AuthSession> {
 
 async function fetch(input: RequestInfo | URL, init: RequestInit = {}) {
   const response = await rawFetch(input, init);
-  if (response.status !== 401 || isAuthEndpoint(input)) {
+  if (response.status !== 401 || isSessionEndpoint(input)) {
     return response;
   }
 
@@ -157,11 +204,40 @@ async function fetch(input: RequestInfo | URL, init: RequestInit = {}) {
 }
 
 async function unwrap<T>(response: Response): Promise<T> {
+  const body = (await response.json()) as ApiEnvelope<T> & {
+    detail?: string | Array<{ msg?: string; loc?: Array<string | number> }>;
+  };
+  if (!body.success) {
+    const validationMessage = Array.isArray(body.detail)
+      ? body.detail
+          .map((item) => item.msg)
+          .filter((message): message is string => Boolean(message))
+          .join("；")
+      : body.detail;
+    throw new Error(
+      body.error?.message ?? validationMessage ?? "Request failed",
+    );
+  }
+  return body.data as T;
+}
+
+async function unwrapWithMeta<T>(
+  response: Response,
+): Promise<{ data: T; meta: Record<string, unknown> }> {
   const body: ApiEnvelope<T> = await response.json();
   if (!body.success) {
     throw new Error(body.error?.message ?? "Request failed");
   }
-  return body.data as T;
+  return { data: body.data as T, meta: body.meta ?? {} };
+}
+
+function paged<T>(data: T[], meta: Record<string, unknown>): AdminList<T> {
+  return {
+    items: data,
+    total: Number(meta.total ?? data.length),
+    limit: Number(meta.limit ?? data.length),
+    offset: Number(meta.offset ?? 0),
+  };
 }
 
 export const api = {
@@ -347,5 +423,69 @@ export const api = {
       fetch(`${API_BASE}/api/memory/profile`).then((r) =>
         unwrap<LearningProfile>(r),
       ),
+  },
+
+  admin: {
+    invites: async (params: { offset?: number; limit?: number } = {}) => {
+      const query = new URLSearchParams();
+      if (params.offset !== undefined)
+        query.set("offset", String(params.offset));
+      if (params.limit !== undefined) query.set("limit", String(params.limit));
+      const suffix = query.toString() ? `?${query.toString()}` : "";
+      const result = await unwrapWithMeta<AdminInvite[]>(
+        await fetch(`${API_BASE}/api/admin/invites${suffix}`),
+      );
+      return paged(result.data, result.meta);
+    },
+
+    createInvite: (payload: { max_uses: number; expires_at?: string }) =>
+      fetch(`${API_BASE}/api/auth/invites`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).then((r) => unwrap<CreatedAdminInvite>(r)),
+
+    updateInvite: (id: number, disabled: boolean) =>
+      fetch(`${API_BASE}/api/auth/invites/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ disabled }),
+      }).then((r) => unwrap<{ id: number; disabled: boolean }>(r)),
+
+    users: async (params: { offset?: number; limit?: number } = {}) => {
+      const query = new URLSearchParams();
+      if (params.offset !== undefined)
+        query.set("offset", String(params.offset));
+      if (params.limit !== undefined) query.set("limit", String(params.limit));
+      const suffix = query.toString() ? `?${query.toString()}` : "";
+      const result = await unwrapWithMeta<AdminUser[]>(
+        await fetch(`${API_BASE}/api/admin/users${suffix}`),
+      );
+      return paged(result.data, result.meta);
+    },
+
+    updateUser: (id: number, payload: { disabled: boolean }) =>
+      fetch(`${API_BASE}/api/auth/users/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).then((r) => unwrap<AdminUser>(r)),
+
+    jobs: () =>
+      fetch(`${API_BASE}/api/admin/material-jobs`).then((r) =>
+        unwrap<AdminMaterialJob[]>(r),
+      ),
+
+    setJobPriority: (id: string, priority: number) =>
+      fetch(`${API_BASE}/api/admin/material-jobs/${id}/priority`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priority }),
+      }).then((r) => unwrap<AdminMaterialJob>(r)),
+
+    retryJob: (id: string) =>
+      fetch(`${API_BASE}/api/admin/material-jobs/${id}/retry`, {
+        method: "POST",
+      }).then((r) => unwrap<AdminMaterialJob>(r)),
   },
 };
