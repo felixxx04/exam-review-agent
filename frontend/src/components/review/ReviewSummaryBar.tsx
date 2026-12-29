@@ -2,6 +2,7 @@
 
 import type { ReviewSummary } from "@/types";
 import { CalendarDays, RefreshCw } from "lucide-react";
+import { RollingNumber } from "@/components/RollingNumber";
 
 interface ReviewSummaryBarProps {
   summary: ReviewSummary;
@@ -32,7 +33,8 @@ export function ReviewSummaryBar({
         {weakConceptCount > 0 && (
           <Metric
             label="平均正确率"
-            value={`${Math.round(averageAccuracy * 100)}%`}
+            value={Math.round(averageAccuracy * 100)}
+            suffix="%"
             tone={averageAccuracy < 0.6 ? "danger" : "normal"}
           />
         )}
@@ -84,10 +86,12 @@ export function ReviewSummaryBar({
 function Metric({
   label,
   value,
+  suffix,
   tone = "normal",
 }: {
   label: string;
-  value: number | string;
+  value: number;
+  suffix?: string;
   tone?: "normal" | "danger";
 }) {
   return (
@@ -99,7 +103,8 @@ function Metric({
           color: tone === "danger" ? "var(--color-error)" : "var(--color-ink)",
         }}
       >
-        {value}
+        <RollingNumber value={value} />
+        {suffix}
       </strong>
     </div>
   );

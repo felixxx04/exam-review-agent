@@ -149,12 +149,16 @@ export function QuizCard({ materials = [] }: { materials?: Material[] }) {
           <div
             className="quiz-progress-fill"
             style={{
-              width: `${progress}%`,
+              transform: `scaleX(${progress / 100})`,
             }}
           />
         </div>
 
-        <article className="quiz-question-card" data-submitted={isSubmitted}>
+        <article
+          key={q.id}
+          className="quiz-question-card"
+          data-submitted={isSubmitted}
+        >
           <div className="quiz-question-meta">
             <span className="quiz-question-number">Q{currentIndex + 1}</span>
             <span className="quiz-question-type">

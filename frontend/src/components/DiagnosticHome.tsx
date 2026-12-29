@@ -16,6 +16,8 @@ import { useChatStore } from "@/stores/chatStore";
 import { useQuizStore } from "@/stores/quizStore";
 import type { Material } from "@/types";
 import { StudyIllustration } from "@/components/StudyIllustration";
+import { StudyTitle } from "@/components/StudyTitle";
+import { RollingNumber } from "@/components/RollingNumber";
 
 interface DiagnosticHomeProps {
   materials: Material[];
@@ -131,11 +133,7 @@ export function DiagnosticHome({
         <header className="diagnostic-home-intro">
           <div className="diagnostic-home-copy">
             <span className="diagnostic-home-kicker">页注 · 考前复习</span>
-            <h2>
-              期末复习，
-              <wbr />
-              从一次诊断开始
-            </h2>
+            <StudyTitle as="h2" />
             <p>
               导入课件和考试日期，用一份 15
               分钟诊断卷找出薄弱知识点，再通过带页码的复习任务和新题复测确认掌握。
@@ -149,18 +147,38 @@ export function DiagnosticHome({
             aria-labelledby="diagnostic-material-heading"
           >
             <div className="diagnostic-field-heading">
-              <span className="diagnostic-field-number">01</span>
+              <span className="diagnostic-field-number" aria-hidden="true">
+                {selectedMaterials.length ? <Check size={16} /> : "01"}
+              </span>
               <div>
                 <h3 id="diagnostic-material-heading">选课程资料</h3>
-                <p>可多选同一课程的课件，按资料标题出题。</p>
+                <p aria-live="polite">
+                  {selectedMaterials.length ? (
+                    <>
+                      已选 <RollingNumber value={selectedMaterials.length} />{" "}
+                      份课件，可继续选择同一课程的资料。
+                    </>
+                  ) : (
+                    "可多选同一课程的课件，按资料标题出题。"
+                  )}
+                </p>
               </div>
               <button
                 className="diagnostic-upload"
                 type="button"
                 onClick={onUpload}
                 disabled={uploading || generating}
+                aria-busy={uploading}
               >
-                <Upload size={15} aria-hidden="true" />
+                {uploading ? (
+                  <LoaderCircle
+                    className="upload-spinner"
+                    size={15}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Upload size={15} aria-hidden="true" />
+                )}
                 {uploading ? "正在上传…" : "上传课件"}
               </button>
             </div>
@@ -219,7 +237,9 @@ export function DiagnosticHome({
             className="diagnostic-field diagnostic-date-field"
             htmlFor="diagnostic-exam-date"
           >
-            <span className="diagnostic-field-number">02</span>
+            <span className="diagnostic-field-number" aria-hidden="true">
+              {examDate ? <Check size={16} /> : "02"}
+            </span>
             <span className="diagnostic-date-copy">
               <strong>填考试日期</strong>
               <small>用于安排复习计划。</small>
@@ -250,6 +270,7 @@ export function DiagnosticHome({
               type="button"
               className="diagnostic-start-button"
               onClick={generateDiagnostic}
+              aria-busy={generating}
               disabled={
                 !selectedMaterials.length ||
                 !examDate ||

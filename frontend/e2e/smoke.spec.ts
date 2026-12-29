@@ -93,6 +93,45 @@ test("page loads with header and mode tabs", async ({ page }) => {
   await expect(page.getByRole("tab", { name: /复习/ })).toBeVisible();
 });
 
+test("tab marker follows keyboard navigation, resizing and reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const marker = page.locator(".study-tab-marker");
+  const firstLetter = page.locator(".study-title > span > span").first();
+  await expect(firstLetter).toHaveCSS("animation-name", "study-enter");
+  const aligned = () =>
+    marker.evaluate((element) => {
+      const selected = element.parentElement!.querySelector(
+        '[aria-selected="true"]',
+      )!;
+      const tab = selected.getBoundingClientRect();
+      const mark = element.getBoundingClientRect();
+      return (
+        Math.abs(tab.left - mark.left) < 1 &&
+        Math.abs(tab.width - mark.width) < 1
+      );
+    });
+
+  await page.getByRole("tab", { name: "诊断" }).press("End");
+  await expect(page.getByRole("tab", { name: "问答" })).toBeFocused();
+  await expect.poll(aligned).toBe(true);
+  await page.getByRole("button", { name: "收起侧栏" }).click();
+  await expect(page.locator("#study-sidebar")).toBeHidden();
+  await expect.poll(aligned).toBe(true);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.getByRole("tab", { name: "问答" }).press("Home");
+  await expect(firstLetter).toHaveCSS("animation-name", "none");
+  await expect.poll(aligned).toBe(true);
+  await page.getByRole("button", { name: "打开侧栏" }).click();
+  await expect(page.locator("#study-sidebar")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#study-sidebar")).toBeHidden();
+});
+
 test("switching to quiz mode shows quiz empty state", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: /测验/ }).click();

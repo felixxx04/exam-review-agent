@@ -1020,7 +1020,7 @@
   border-radius: inherit;
   background: var(--review-primary);
   transform-origin: left center;
-  transition: transform 180ms ease-out;
+  transition: transform var(--study-progress);
 }
 
 .content :global(.daily-review-question) {

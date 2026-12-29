@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText } from "lucide-react";
+import { Check, Copy, FileText, LoaderCircle, X } from "lucide-react";
 import { useChatStore } from "@/stores/chatStore";
+import type { Message } from "@/types";
 
 const THINKING_STEPS = [
   "理解你的问题",
@@ -29,6 +30,7 @@ export function MessageList() {
           const isLast = i === messages.length - 1;
           const showCursor = isStreaming && !isUser && isLast;
           const showThinking = showCursor && msg.content.trim().length === 0;
+          const canCopy = !isUser && !showCursor && !!msg.content.trim();
 
           return (
             <div
@@ -48,9 +50,9 @@ export function MessageList() {
                   </div>
                 )}
 
-                {msg.citations && msg.citations.length > 0 && (
+                {(canCopy || !!msg.citations?.length) && (
                   <div className="message-citations">
-                    {msg.citations.map((c, ci) => (
+                    {msg.citations?.map((c, ci) => (
                       <span
                         key={ci}
                         className="citation-chip"
@@ -63,6 +65,7 @@ export function MessageList() {
                         {c.page ? ` · 第 ${c.page} 页` : ""}
                       </span>
                     ))}
+                    {canCopy && <CopyAnswer message={msg} />}
                   </div>
                 )}
               </div>
@@ -71,6 +74,64 @@ export function MessageList() {
         })}
       </div>
     </div>
+  );
+}
+
+function CopyAnswer({ message }: { message: Message }) {
+  const [status, setStatus] = useState<"idle" | "busy" | "copied" | "error">(
+    "idle",
+  );
+  const label = message.citations?.length ? "复制回答和出处" : "复制回答";
+  const Icon = { idle: Copy, busy: LoaderCircle, copied: Check, error: X }[
+    status
+  ];
+
+  useEffect(() => {
+    if (status !== "copied" && status !== "error") return;
+    const timeout = window.setTimeout(() => setStatus("idle"), 2200);
+    return () => window.clearTimeout(timeout);
+  }, [status]);
+
+  async function copy() {
+    if (status === "busy") return;
+    setStatus("busy");
+    try {
+      const sources = message.citations?.map(({ source, page }) =>
+        page ? `${source} · 第 ${page} 页` : source,
+      );
+      const note = sources?.length ? `\n\n出处\n${sources.join("\n")}` : "";
+      await navigator.clipboard.writeText(message.content + note);
+      setStatus("copied");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className="answer-copy"
+      data-status={status}
+      onClick={copy}
+      aria-busy={status === "busy"}
+      aria-disabled={status === "busy"}
+    >
+      <Icon
+        size={14}
+        aria-hidden="true"
+        className={status === "busy" ? "animate-spin" : undefined}
+      />
+      <span role="status">
+        {
+          {
+            idle: label,
+            busy: "正在复制",
+            copied: "已复制",
+            error: "复制失败，请重试",
+          }[status]
+        }
+      </span>
+    </button>
   );
 }
 

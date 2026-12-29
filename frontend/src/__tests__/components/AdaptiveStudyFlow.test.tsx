@@ -211,6 +211,7 @@ describe("diagnostic workspace with the stage 3 HTTP client", () => {
     render(<Workspace />);
     fireEvent.click(screen.getByLabelText(/进程通信.pdf/));
     fireEvent.click(screen.getByLabelText(/调度.pptx/));
+    expect(screen.getByText(/已选/)).toHaveTextContent("已选 2 份课件");
     fillDate();
     click("生成15分钟诊断卷");
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -450,17 +451,24 @@ describe("diagnostic workspace with the stage 3 HTTP client", () => {
         question: "第二题",
       },
     ]);
+    const progress = () =>
+      screen.getByRole("progressbar", { name: "诊断进度" });
     click("B. 有名管道");
+    expect(progress()).toHaveAttribute("aria-valuenow", "0");
     click("提交诊断答案");
     await screen.findByText("诊断回答正确");
+    expect(progress()).toHaveAttribute("aria-valuenow", "1");
+    expect(progress()).toHaveTextContent("50%");
     expect(screen.queryByText(/已掌握/)).toBeNull();
     click("继续诊断");
     expect(screen.getByText("第二题")).toBeVisible();
+    expect(progress()).toHaveTextContent("50%");
     fireEvent.change(screen.getByLabelText("你的答案"), {
       target: { value: "错误" },
     });
     click("提交诊断答案");
     expect(await screen.findByText(/暂未取得错题记录/)).toBeVisible();
+    expect(progress()).toHaveTextContent("100%");
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(button("完成诊断")).toBeEnabled();
   });

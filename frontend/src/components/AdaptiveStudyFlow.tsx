@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { EvidencePanel } from "./EvidencePanel";
+import { RollingNumber } from "./RollingNumber";
 import { useAdaptiveStore } from "@/stores/adaptiveStore";
 import {
   pendingRetest,
@@ -67,6 +68,42 @@ function StudySteps({ current }: { current: number }) {
 function answerLabel(question: QuizQuestion, value: string) {
   return (
     question.options?.find((option) => option.charAt(0) === value) ?? value
+  );
+}
+
+function DiagnosticProgress({
+  answered,
+  total,
+}: {
+  answered: number;
+  total: number;
+}) {
+  const percent = (answered / total) * 100;
+  return (
+    <div
+      className="diagnostic-progress"
+      role="progressbar"
+      aria-label="诊断进度"
+      aria-valuemin={0}
+      aria-valuenow={answered}
+      aria-valuemax={total}
+      aria-valuetext={`已答 ${answered} / ${total} 题`}
+    >
+      <svg viewBox="0 0 56 56" aria-hidden="true">
+        <circle cx="28" cy="28" r="25" />
+        <circle
+          cx="28"
+          cy="28"
+          r="25"
+          pathLength="100"
+          strokeDasharray="100"
+          strokeDashoffset={100 - percent}
+        />
+      </svg>
+      <span aria-hidden="true">
+        <RollingNumber value={Math.round(percent)} />%
+      </span>
+    </div>
   );
 }
 
@@ -177,6 +214,10 @@ export function AdaptiveStudyFlow({ materials }: { materials: Material[] }) {
       <div className="adaptive-flow-columns">
         <section className="adaptive-flow-main">
           <div className="adaptive-flow-heading">
+            <DiagnosticProgress
+              answered={currentIndex + (score ? 1 : 0)}
+              total={questions.length}
+            />
             <span className="adaptive-flow-eyebrow">诊断卷 · {topic}</span>
             <h2>
               第 {currentIndex + 1} 题 <small>/ {questions.length}</small>
@@ -188,11 +229,6 @@ export function AdaptiveStudyFlow({ materials }: { materials: Material[] }) {
               </p>
             )}
           </div>
-          <progress
-            aria-label="诊断进度"
-            value={currentIndex + (score ? 1 : 0)}
-            max={questions.length}
-          />
           <QuestionBlock
             question={question}
             selected={selected}
@@ -234,6 +270,7 @@ export function AdaptiveStudyFlow({ materials }: { materials: Material[] }) {
               type="button"
               className="adaptive-flow-primary"
               onClick={submitDiagnosticAnswer}
+              aria-busy={submitting}
               disabled={submitting || !selected?.trim()}
             >
               {submitting ? (

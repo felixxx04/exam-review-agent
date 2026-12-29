@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReviewMistake } from "@/types";
 import { LoaderCircle, X } from "lucide-react";
+import { RollingNumber } from "@/components/RollingNumber";
 
 interface DailyReviewFlowProps {
   mistakes: ReviewMistake[];
@@ -75,7 +76,7 @@ export function DailyReviewFlow({
               今日复习
             </h2>
             <span className="daily-review-progress-label">
-              {index + 1} / {mistakes.length}
+              <RollingNumber value={index + 1} /> / {mistakes.length}
             </span>
           </div>
           <p className="text-xs" style={{ color: "var(--color-muted)" }}>
@@ -108,6 +109,7 @@ export function DailyReviewFlow({
       </div>
 
       <p
+        key={current.id}
         className="daily-review-question text-sm font-medium"
         style={{ color: "var(--color-ink)" }}
       >

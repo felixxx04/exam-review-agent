@@ -108,6 +108,9 @@
   min-height: 46px;
   padding: 9px 13px;
   cursor: pointer;
+  transition:
+    color var(--study-hover-duration),
+    background-color var(--study-hover-duration);
 }
 .diagnostic-material-option + .diagnostic-material-option {
   border-top: 1px solid var(--study-line);
@@ -145,6 +148,10 @@
   border-radius: var(--study-radius);
   color: var(--study-amber);
   background: var(--study-panel);
+  transition: border-color var(--study-hover-duration);
+}
+.diagnostic-date-input-wrap:focus-within {
+  border-color: var(--study-moss);
 }
 .diagnostic-date-input-wrap input {
   color: var(--study-ink);
@@ -166,7 +173,9 @@
   cursor: pointer;
   transition:
     background-color var(--study-hover-duration),
-    border-color var(--study-hover-duration);
+    border-color var(--study-hover-duration),
+    opacity var(--study-view-duration) var(--ease-out),
+    transform var(--study-spring);
 }
 .diagnostic-home button:disabled,
 .adaptive-flow-main button:disabled:not([data-selected]) {
@@ -297,6 +306,10 @@
   border: 1px solid var(--study-line-strong);
   border-radius: 50%;
   font: 500 12px var(--font-mono);
+  transition:
+    background-color var(--study-view-duration),
+    color var(--study-view-duration),
+    border-color var(--study-view-duration);
 }
 .adaptive-flow-step:is([aria-current], [data-complete="true"]) {
   color: var(--study-moss-deep);
@@ -319,18 +332,39 @@
   font-family: var(--font-ui);
   font-size: 13px;
 }
-.adaptive-flow-main progress {
-  display: block;
-  width: 100%;
-  height: 3px;
-  margin: 16px 0 22px;
-  accent-color: var(--study-moss);
+.adaptive-flow-heading {
+  display: flow-root;
 }
-.adaptive-flow-main progress::-webkit-progress-bar {
-  background: var(--study-line);
+.diagnostic-progress {
+  float: right;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 4px 0 6px 12px;
+  color: var(--study-moss-deep);
+  font: 600 12px/1 var(--font-mono);
 }
-.adaptive-flow-main progress::-webkit-progress-value {
-  background: var(--study-moss);
+.diagnostic-progress > * {
+  grid-area: 1 / 1;
+}
+.diagnostic-progress svg {
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke-width: 3;
+  stroke: var(--study-line);
+  transform: rotate(-90deg);
+}
+.diagnostic-progress circle:last-child {
+  stroke: var(--study-moss);
+  transition: stroke-dashoffset var(--study-progress);
+}
+.diagnostic-progress > span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 3ch;
 }
 .adaptive-question-card {
   margin: 20px 0 22px;
@@ -517,6 +551,102 @@
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Only the two adjacent values move. The unit and the accessible text stay put. */
+.rolling-number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rolling-columns {
+  display: inline-flex;
+  line-height: 1.2;
+  vertical-align: -0.17em;
+}
+.rolling-place {
+  width: 1ch;
+  height: 1.2em;
+  overflow: hidden;
+}
+.rolling-place > span {
+  display: block;
+  position: relative;
+}
+.rolling-place > span::after {
+  content: attr(data-digit);
+}
+@keyframes study-roll {
+  from {
+    transform: translateY(var(--offset));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rolling-place [data-from] {
+    --offset: 100%;
+    animation: study-roll var(--study-progress);
+  }
+  .rolling-place [data-down="true"] {
+    --offset: -100%;
+  }
+  .rolling-place [data-from]::before {
+    content: attr(data-from);
+    position: absolute;
+    inset: 0;
+    transform: translateY(calc(-1 * var(--offset)));
+  }
+  .diagnostic-home-copy p,
+  .diagnostic-home-form,
+  .diagnostic-ask-link,
+  .diagnostic-trust-panel li {
+    animation: study-enter var(--study-layout) 80ms backwards;
+  }
+  .diagnostic-home-form,
+  .diagnostic-trust-panel li:nth-child(2) {
+    animation-delay: 120ms;
+  }
+  .diagnostic-ask-link,
+  .diagnostic-trust-panel li:nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .diagnostic-field-number svg,
+  .adaptive-flow-step span svg,
+  .adaptive-question-options svg,
+  .adaptive-flow-result > svg,
+  .quiz-option-result svg,
+  .adaptive-flow-complete > svg {
+    animation: study-check var(--study-spring);
+  }
+  .diagnostic-start-button:active:enabled,
+  .diagnostic-upload:active:enabled,
+  .adaptive-flow-primary:active:enabled,
+  .adaptive-flow-secondary:active:enabled {
+    transform: scale(0.985);
+    transition-duration: var(--study-hover-duration);
+  }
+  :is(.diagnostic-start-button, .diagnostic-ask-link, .adaptive-flow-primary)
+    .lucide-arrow-right {
+    transition: transform var(--study-spring);
+  }
+  :is(
+      .diagnostic-start-button,
+      .diagnostic-ask-link,
+      .adaptive-flow-primary
+    ):hover:enabled
+    .lucide-arrow-right {
+    transform: translateX(3px);
+  }
+  .adaptive-question-card,
+  .adaptive-flow-result,
+  .adaptive-task-panel,
+  .adaptive-cause-answer,
+  .adaptive-flow-complete,
+  .daily-review-question,
+  .daily-review-answer-grid,
+  .quiz-question-card,
+  .quiz-feedback,
+  .quiz-completion {
+    animation: study-enter var(--study-view-duration) var(--ease-out);
+  }
 }
 
 @container (max-width: 735px) {

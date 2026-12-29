@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import Link from "next/link";
 import { clearWorkspace } from "@/stores/clearWorkspace";
 import { useRouter } from "next/navigation";
@@ -115,6 +115,16 @@ export function Header({
         <PanelLeft size={18} />
       </button>
       <nav className="study-tabs" role="tablist" aria-label="功能模式切换">
+        <span
+          className="study-tab-marker"
+          aria-hidden="true"
+          style={
+            {
+              "--active-tab": modes.findIndex(({ key }) => key === mode),
+              "--tab-count": modes.length,
+            } as CSSProperties
+          }
+        />
         {modes.map(({ key, label, icon: Icon }, i) => (
           <button
             type="button"
@@ -171,12 +181,13 @@ export function Header({
         </button>
         <button
           type="button"
-          className="study-icon"
+          className="study-icon theme-toggle"
           onClick={() => setTheme(dark ? "light" : "dark")}
           aria-label={themeLabel}
           title={themeLabel}
         >
-          {dark ? <Sun size={18} /> : <Moon size={17} />}
+          <Sun size={18} aria-hidden={!dark} />
+          <Moon size={17} aria-hidden={dark} />
         </button>
         {currentUser?.role === "admin" && !currentUser.is_disabled && (
           <Link

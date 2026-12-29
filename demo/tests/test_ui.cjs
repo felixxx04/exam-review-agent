@@ -119,6 +119,8 @@ async function run() {
   assert.equal(select('#ask-input').labels[0].htmlFor, 'ask-input');
   select('#exam-date').value = '2027-01-18';
   await click('#start-diagnostic', '/api/diagnostic/start', true);
+  assert.equal(select('.progress-track').getAttribute('aria-valuenow'), '1');
+  assert.equal(select('.progress-track div').style.getPropertyValue('--from'), '0');
   assert.equal((await route('/api/state'))[1].exam_date, '2027-01-18');
   assert.equal(win.getComputedStyle(select('#assistant-panel')).display, 'none');
   select('#diagnostic-form button').click();
@@ -128,6 +130,7 @@ async function run() {
   assert.match(select('#evidence-panel').textContent, /页码范围 1–5/);
   assert(select('.evidence-details'));
   await click('#open-task', '/api/review/task', true);
+  assert.equal(select('.step[aria-current="step"]').dataset.step, 'task');
   assert.equal(win.document.querySelectorAll('.task-section').length, 3);
   await click('#start-retest', '/api/review/start-retest', true);
   boot();
@@ -169,6 +172,8 @@ async function run() {
   select('input[value=A]').click();
   await click('#diagnostic-form button', '/api/diagnostic/answer');
   await click('#continue-diagnostic', '/api/diagnostic/next', true);
+  assert.equal(select('.progress-track').getAttribute('aria-valuenow'), '2');
+  assert.equal(select('.progress-track div').style.getPropertyValue('--from'), '0.05');
   await click('#finish-diagnostic', '/api/diagnostic/finish', true);
   await click('#reset-button', '/api/reset');
   // Also check the free-text controls, including the unused diagnostic variant.

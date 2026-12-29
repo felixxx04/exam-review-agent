@@ -17,6 +17,7 @@
   const startButton = document.querySelector('#start-diagnostic');
   const startHint = document.querySelector('#start-hint');
   let state = null;
+  let previousQuestion = null;
   const askMode = document.querySelector('#ask-mode');
   const askHint = askResult.textContent;
   let pending = false;
@@ -129,6 +130,8 @@
     const order = ['diagnostic', 'task', 'retest'];
     document.querySelectorAll('.step').forEach((node) => {
       const step = node.dataset.step;
+      if (step === active) node.setAttribute('aria-current', 'step');
+      else node.removeAttribute('aria-current');
       node.classList.toggle('active', step === active);
       node.classList.toggle('done', order.indexOf(step) < order.indexOf(active));
     });
@@ -153,6 +156,7 @@
     </div>`;
   }
   function renderHome() {
+    previousQuestion = 0;
     const custom = state.course_mode === 'custom';
     const coverage = state.custom_course;
     startButton.textContent = custom ? '生成课件诊断题' : '开始诊断';
@@ -234,7 +238,14 @@
         return `<label class="option"><input type="radio" name="diagnostic-answer" value="${escapeHtml(value)}" ${answered?.answer === value ? 'checked' : ''}><span>${escapeHtml(option)}</span></label>`;
       }).join('')}</div>`
       : `<input class="text-answer" aria-label="诊断答案" name="diagnostic-answer" placeholder="输入你的答案" value="${escapeHtml(answered?.answer || '')}">`;
-    app.innerHTML = `<div class="question-meta"><span>诊断题 ${Math.min(progress, state.diagnostic_total)} / ${state.diagnostic_total}</span><span>${escapeHtml(question.knowledge_point)}</span></div><div class="progress-track"><div style="width:${Math.round(progress / state.diagnostic_total * 100)}%"></div></div><h2 class="question-title">${escapeHtml(question.question)}</h2><form id="diagnostic-form">${optionHtml}<div class="action-row"><button class="primary-button" type="submit">提交答案</button><button class="secondary-button" type="button" id="finish-diagnostic">查看当前诊断结果</button></div></form>`;
+    const total = state.diagnostic_total;
+    const from = previousQuestion ?? progress;
+    app.innerHTML = `<div class="question-meta"><span>诊断题 <span class="question-index">${progress}</span> / ${total}</span><span>${escapeHtml(question.knowledge_point)}</span></div>
+      <div class="progress-track" role="progressbar" aria-label="诊断题序" aria-valuenow="${progress}" aria-valuemax="${total}">
+        <div style="--from:${from / total};transform:scaleX(${progress / total})"></div>
+      </div>
+      <h2 class="question-title">${escapeHtml(question.question)}</h2><form id="diagnostic-form">${optionHtml}<div class="action-row"><button class="primary-button" type="submit">提交答案</button><button class="secondary-button" type="button" id="finish-diagnostic">查看当前诊断结果</button></div></form>`;
+    previousQuestion = progress;
     bindAnswer('#diagnostic-form', 'diagnostic-answer', '/api/diagnostic/answer', { question_id: question.id },
       (result) => result.correct ? '答对了，继续下一题' : '已记录这次错误，查看可能错因');
     bindStep('#finish-diagnostic', '/api/diagnostic/finish', '保存中…', '已保留当前诊断结果');
