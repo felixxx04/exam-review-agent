@@ -1,20 +1,264 @@
 # Exam Review Agent 会话交接文档
 
-> 更新日期：2026-10-08
+## 0. 最新会话交接覆盖（2026-10-16，测验第三批已收口、本地服务已恢复，优先阅读）
+
+### 当前任务与约束
+
+用户已确认将组件预览的设计分批应用到真实工作台，测验第三批已完成；当前继续恢复本地服务并验收真实登录和测验链路。当前只考虑 PC 端，延续温润学术方向；避免深色左侧装饰条、厚重卡片和变形按钮。本次服务恢复未修改后端 API、数据库结构、认证逻辑或前端代码。工作树包含大量既有 Admin、后端、预览和其他资产改动，禁止 reset、checkout、clean 或覆盖无关文件。
+
+### 已完成内容
+
+- 测验第一批已应用到真实工作台 `/`：题卡、题干、进度、选项、提交区域和空状态入口。
+- 测验第二批已增加题组完成提示、答对数量、错题复习入口和重做入口。
+- 测验第三批修正“再做一遍”的行为：保留当前题目及主题，清空答案和得分，回到第 1 题；再次作答沿用现有提交 API，无需重新生成题目。
+- 新增 `restartQuiz`；原 `resetQuiz` 仍用于清空题组，不改变其语义。
+- `/component-preview` 仍是独立展示页；测验实际改动已经在 `/` 中生效，不能把两者视为同一页面。
+
+第三批直接修改的代码与测试：
+
+- `frontend/src/stores/quizStore.ts`
+- `frontend/src/components/QuizCard.tsx`
+- `frontend/src/__tests__/stores/quizStore.test.ts`
+- `frontend/src/__tests__/components/QuizCard.test.tsx`
+
+### 验证结果
+
+- 先补失败测试，确认旧重做按钮会丢弃题组，再做最小实现；聚焦测试 `20/20` 通过。
+- 第三批最终代码已通过 format:check、lint、typecheck；全量单元测试 `24` 个文件、`135` 项通过；生产构建通过。
+- E2E 使用临时配置连接 `3012` 上的生产服务，运行既有 `6` 项冒烟测试；最终 `frontend/test-results/.last-run.json` 为 `passed`，无失败项。未再启动会覆盖 `.next` 的开发服务。
+- Playwright 模拟 API 验证真实工作台，覆盖 `1440×900`、`1024×900`：两题首轮得分 `1/2` → 再做一遍 → 第一题与所有选项恢复未作答 → 第二轮得分 `2/2` → 进入错题复习。每个宽度仅生成一次题组、提交四次，无页面错误、控制台错误或横向溢出。
+- 上述浏览器验证使用隔离测试中的模拟认证和业务响应，不能作为真实登录、模型出题或后端持久化已验证的证据。
+- 第三批相关代码通过 diff 空白检查和本轮代码自查；此前审查子代理没有可获取的最终结果，不记为独立审查通过。
+
+本轮截图（保留）：
+
+- `output/quiz-third-batch-complete-1440.png`
+- `output/quiz-third-batch-complete-1024.png`
+- `output/quiz-third-batch-restart-1440.png`
+- `output/quiz-third-batch-restart-1024.png`
+
+### 服务恢复与真实连接验证（本次新增）
+
+- Docker Desktop / Docker Engine 29.7.2 已运行；现有 Compose 项目的 PostgreSQL、Redis、MinIO 均为 healthy，沿用已有数据卷。
+- `C:\Python312\python.exe` 为 Python 3.12.2，现有环境已具备后端所需依赖，无需重新安装；本地没有 `backend/.venv`。
+- 数据库迁移版本与代码 head 均为 `20260925_0009`，本次未执行迁移。
+- 后端 `127.0.0.1:8000` 和 ARQ Worker 已启动；Worker 注册 `process_material_job`、`recover_material_jobs`，进程复核仍在运行。
+- `/health/live`、`/health/ready` 均返回 HTTP 200；数据库、Redis、对象存储三项检查全部为 `ok`。
+- 已核对 `3012` 到 `8000` 的 API 地址、CORS 与本地 Cookie 配置；浏览器携带 credentials 请求健康接口成功。
+- 真实 DeepSeek 最小请求成功（约 1.16 秒）；仅核验非空响应，未输出密钥。
+- 未模拟 API 的 Playwright 登录错误路径验收通过：不存在的探测账号得到真实 HTTP 401，`#login-error` 显示 `Invalid username or password`，停留在登录页；1440×900 无页面运行异常或横向溢出。截图：`output/real-login-error-1440.png`。
+- 以上证明服务可用和登录请求可达，尚不代表已有账号成功登录、资料处理或真实测验业务已验收。
+
+### 真实账号与业务链路验收（本次新增）
+
+- 用户使用已有账号在可见验收浏览器中成功登录；`/api/auth/login` 返回 200，`/api/auth/me`、会话列表、资料列表和活动会话消息均返回 200。
+- 已确认账号原有资料库为空；创建了一份仅用于本次联调的网络基础 DOCX，上传接口返回 200，Worker 使用本地缓存的 `BAAI/bge-large-zh-v1.5` 完成解析、向量化和索引，资料最终为 `ready`，数据库记录为 3 个 chunk。
+- 使用真实已处理资料和真实 DeepSeek 生成两道选择题；聊天接口在访问令牌过期后先收到 401，客户端自动调用 refresh 返回 200，再次连接聊天流成功，题目正常切换到测验模式。
+- 第一题故意选择 A，真实 `/api/quiz/submit` 返回 `is_correct=false`、`mistake_recorded=true`；第二题选择 C，返回 `is_correct=true`、`mistake_recorded=false`；完成页显示 `1 / 2`。
+- 进入真实错题复习接口后读到 1 道错题；随后点击“再做一遍”，题目保持不变、答案清空并回到第 1 题；第二轮两题均答对，完成页显示 `2 / 2`，仅再次调用现有提交接口，没有重新生成题目。
+- 刷新后错题仍由真实 `/api/review/mistakes` 返回，随后严格按本次联调的文件名、主题、题干和错误答案匹配，删除两条测试错题、测试资料和测试会话。清理后联调主题的错题数、资料数和会话均为 0；账号原有资料未被删除。
+- 1440×900 与 1024×900 桌面验收均无横向溢出；重做阶段无页面错误、失败 API 请求为 0。截图：`output/real-workspace-login-1440.png`、`output/real-workspace-login-1024.png`、`output/real-quiz-complete-1440.png`、`output/real-quiz-restart-1440.png`、`output/real-quiz-replay-perfect-1440.png`、`output/real-review-persisted-1440.png`、`output/real-review-persisted-1024.png`。
+- 首次资料处理曾因向量模型缓存加载时探测 Hugging Face 网络而超时；未改代码，重启后为后端和 Worker 设置 `HF_HUB_OFFLINE=1`、`TRANSFORMERS_OFFLINE=1`，本地缓存加载约 8 秒，随后同一流程约 20 秒完成。后续启动应保留这两个环境变量。
+
+### 启动方式与下一步
+
+服务可能随电脑重启或工具会话结束而停止，下次先检查端口和进程，避免重复启动。
+
+- 前端：在 `frontend/` 运行 `npm run start -- -p 3012 -H 127.0.0.1`。已构建生产服务；不要同时启动会覆盖 `.next` 的开发或构建任务。
+- 后端：在 `backend/` 先设置 `$env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'`，再运行 `C:\Python312\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000`。
+- Worker：在 `backend/` 同样设置 `$env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'`，再运行 `C:\Python312\python.exe -m arq app.tasks.worker.WorkerSettings`。
+- 依赖：Docker Desktop 运行后，在根目录检查 `docker compose ps`；仅在依赖未运行时执行 `docker compose up -d`，保留已有数据卷。
+- 登录入口：<http://127.0.0.1:3012/login>；真实工作台：<http://127.0.0.1:3012/>；独立组件展示页：<http://127.0.0.1:3012/component-preview>。
+- 用户已选择使用已有账号。当前已打开独立的可见 Playwright 验收窗口，等待用户在网页内自行输入密码并登录；不要索取聊天中的密码、重置已有账号或绕过认证。尚未创建任何新账号。
+- 真实登录、资料处理、模型出题、提交评分、重做和错题保存已完成本轮验收；后续若继续开发，应先保留当前服务配置，再单独安排新的产品任务。
+- 测验刷新后的持久化恢复、本地字体和后续产品功能不属于本轮已完成事项。
+- 本轮未提交或推送 Git。以下 10 月 14 日及更早记录为历史快照，若与本节冲突，以本节为准。
+
+## 历史会话交接（2026-10-14）
+
+### 本次会话目标
+
+用户希望继续提升前端视觉质量：参考成熟网站中的字体分工、点击交互、内容框、状态反馈和命令式操作，把这些设计实际接入项目，并加入已有的“真实组件库渲染版”预览，方便直接检查效果。当前只处理前端展示和预览；不要修改后端 API、数据库、认证逻辑，也不要清理工作树中的其他未提交改动。
+
+项目目录：`C:\Users\asus\Documents\exam-review-agent`
+
+当前可直接检查的预览地址：<http://127.0.0.1:3012/component-preview>
+
+### 已完成的真实组件预览
+
+新增 `/component-preview` 页面，实际使用以下依赖和组件：
+
+- `@radix-ui/react-dialog`：快捷命令面板、复习计划弹窗、焦点管理、遮罩和 Escape 关闭。
+- `@radix-ui/react-tabs`：资料伴读、理解测验、错题复习三个模式。
+- `@radix-ui/react-tooltip`：主题切换和页面帮助提示。
+- `@radix-ui/react-collapsible`：答案依据中的原文摘录展开/收起。
+- `next-themes`：浅色/深色主题切换。
+- `sonner`：成功、普通和错误操作反馈。
+- `clsx`、`tailwind-merge`、`class-variance-authority`：样式类组合和组件基础工具。
+
+成熟网站/产品模式已转化为预览中的真实可操作界面：
+
+- Vercel Geist / Linear：快捷操作入口、`Ctrl / ⌘ K`、命令搜索、选中态、方向键和 Enter 执行。
+- Readwise Reader：重点标记颜色选择和阅读型强调。
+- Notion / GitBook：块级内容组织、渐进展开和可行动空状态。
+- Stripe Docs：答案依据、来源文件、页码、标签和引用摘录。
+- GitHub：错误状态与重试入口。
+- IBM Plex Sans / Mono + Noto Sans SC / Noto Serif SC：界面、数据和中文长文阅读分别使用合适字阶。
+
+预览还包含：移动端抽屉导航、响应式两栏/单栏布局、骨架屏、空状态、错误状态、加载状态展示、Toast、主题切换、引用展开、高亮切换和复习计划弹窗。
+
+### 本次会话最后修复
+
+快捷命令面板原先使用受控 `Dialog.Root` 配合 `Dialog.Trigger`，在当前运行环境中点击入口没有打开面板。已改为普通按钮显式调用：
+
+```tsx
+setCommandOpen(true);
+setCommandIndex(0);
+```
+
+文件：`frontend/src/components/component-preview/ComponentPreview.tsx`
+
+当前命令入口包含 `aria-haspopup="dialog"` 和同步的 `aria-expanded`。`Ctrl+K`/`⌘K` 监听仍由 `useEffect` 提供。
+
+### 当前文件状态
+
+本次组件预览直接相关的新文件：
+
+- `frontend/src/app/component-preview/page.tsx`：路由入口。
+- `frontend/src/components/component-preview/ComponentPreview.tsx`：预览页面、Radix 组件和交互逻辑。
+- `frontend/src/components/component-preview/component-preview.module.css`：温润学术视觉、响应式布局、主题、动效和状态样式。
+- `frontend/src/lib/utils.ts`：`cn()` 工具，组合 `clsx` 与 `tailwind-merge`。
+
+本次预览相关的既有文件修改：
+
+- `frontend/src/app/layout.tsx`：增加 `suppressHydrationWarning`，并加载 IBM Plex / Noto 字体 CSS。
+- `frontend/package.json`、`frontend/package-lock.json`：加入上述组件库和工具依赖。
+
+预览截图资产（保留，不要删除）：
+
+- `output/component-preview-desktop-v3.png`
+- `output/component-preview-mobile-v3.png`
+- `output/component-preview-command-v3.png`
+
+其他 `output/design-directions/`、`frontend/screenshots/` 和 `frontend/.capture-screenshots.mjs` 等资产也属于当前工作树，不要清理。
+
+### 已验证证据
+
+- `cd frontend; npm run typecheck`：通过。
+- `cd frontend; npm run lint`：通过。
+- 预览 `http://127.0.0.1:3012/component-preview`：HTTP 200。
+- Playwright 实测无 page error、无 console error。
+- 点击快捷操作入口：命令面板打开，`aria-expanded=true`。
+- 输入“错题”过滤：得到 1 个命令项；按 Enter 后“错题复习” Tab 为 active。
+- `Ctrl+K`：命令面板打开。
+- 搜索“围绕这一页提问”并 Enter：追问输入框获得焦点。
+- “加入复习计划”命令：复习计划 Dialog 打开；选择“明天”后 Dialog 关闭。
+- 桌面 `1440px`：`scrollWidth=1440`，无横向溢出。
+- 移动 `390px`：`scrollWidth=390`，无横向溢出。
+
+此前的生产构建在本次最后一行交互修复之前已通过；若新会话重新执行 `npm run build`，需要随后重启开发服务，因为构建会覆盖 `.next`，可能导致旧开发进程引用已不存在的静态资源。曾观察到的症状是页面静态 HTML 能显示，但 React 点击事件全部失效、`main-app.js` 等资源返回 404。当前 `3012` 服务已在同一端口重新启动并恢复正常。
+
+### 新会话启动方式
+
+1. 先阅读本节，再运行 `git status --short --branch` 和 `git diff --stat`。
+2. 不要 `reset`、`checkout`、`clean`、删除或覆盖现有用户改动；当前树有大量 Admin/后端差异，需与本次前端预览分开处理。
+3. 直接打开 <http://127.0.0.1:3012/component-preview> 检查预览；如果重新构建过前端，先重启同端口开发服务。
+4. 若继续优化命令面板，优先检查 `frontend/src/components/component-preview/ComponentPreview.tsx` 的受控状态和键盘行为；不要改动后端认证/API。
+5. 如果要把预览样式迁移到真实工作台，先由用户确认迁移范围，再逐页迁移，保留现有业务 API 和认证逻辑。
+
+### 当前未完成事项和开放问题
+
+- `/component-preview` 是真实组件库效果展示页；成熟模式已经接入预览，但尚未整体替换生产工作台的所有旧页面。
+- 当前字体通过 Google Fonts CSS 远程加载，尚未打包字体文件；若需要离线部署，应后续评估字体许可证并本地化。
+- `npm run build` 在本次最后的命令入口修复后尚未重新执行；如需最终发布门禁，重新构建并重启 `3012` 服务后再验收。
+- 代码审查子代理本次因外部模型服务返回 `403 insufficient balance` 未能完成；不能把它写成“已通过代码审查”。
+
+### 本次会话的推荐下一步
+
+先让用户检查 <http://127.0.0.1:3012/component-preview> 的桌面、移动端和快捷命令面板。如果用户认可方向，再决定是继续完善预览中的微交互，还是将选定组件模式分批迁移到真实工作台；在得到明确范围前不要大面积重写生产页面。
+
+> 以下元数据属于历史项目基线（2026-10-11）；本文件最新状态请以顶部“最新会话交接覆盖（2026-10-14）”为准。
 > 项目目录：`C:\Users\asus\Documents\exam-review-agent`  
 > 当前分支：`main`
-> 当前提交：本轮 Task 3 前置收口合并提交（具体哈希以 `git log -1` 为准）
+> 当前提交：`6756670 fix: close Task 3.1 review gaps`
 > 远程状态：本轮 Task 3 前置收口提交已推送，`main` 与 `origin/main` 同步；`codex/phase-1-postgres` 仍指向 `4a0ed0c`。
 >
 > **当前状态覆盖（2026-10-07）：** Task 2.2、Task 2.3、Task 2.4 和 Task 3.1 均已完成当前范围的实现、审查与验证；Task 3.2、Planner/Agent Runtime 和无关重构尚未开始。下文早于本覆盖段的状态均为历史快照，不作为当前执行指令。
 >
-> **本次会话状态覆盖（2026-10-08）：** Task 3.1 review 修复完成。后端全量 `536 passed, 11 skipped`，综合覆盖率 `82%`；真实 PostgreSQL/RLS/删除集成 `9 passed`，真实 pgvector 检索 `1 passed`，真实 MinIO 对象存储集成 `2 passed`。Docker Desktop Engine `29.7.2` 和 Compose 服务健康；MinIO 测试使用运行时发布端口 `19000`。SiliconFlow 两个新鲜进程复测成功：Embedding `306.6 ms / 3.767 pages/s / 42.77 MB`，Reranker `281.8 ms / 7.224 pages/s / 42.21 MB`，Recall@1/MRR 均为 `1.0`；托管 alias 未固定 revision。Ruff、Bandit、compileall、pip check 和 diff check 均通过。本轮未开始 Task 3.2。
+> **本次会话状态覆盖（2026-10-09）：** 管理员后台已完成实现与收口验证。已新增 `/admin` 管理页面、管理员 Header 入口、邀请码/用户分页列表、用户和邀请码状态控制、资料任务查看/优先级/重试；后端列表脱敏并保护自禁用与最后启用管理员不变量。分页请求使用请求序号防止乱序响应覆盖当前页；资料任务当前最多展示 100 条，完整任务分页留待后续范围。后端全量测试 `542 passed, 11 skipped`、覆盖率 `82%`；前端全量测试 `111 passed`，typecheck、lint、production build、Ruff、Bandit 中高风险扫描和 compileall 均通过。浏览器冒烟仍需在稳定的开发服务上复核；本轮不开始 Task 3.2。
 > Task 1.4 最终功能提交：`3b5e37e feat: complete deletion and quota reliability`
 > Task 2.1 最终生产 GREEN checkpoint：`faa1e25 fix: bound object version pagination`（完整安全加固提交链见 2.4；Task 2.1 已获用户验收）
 > Task 2.2 当前状态：实现、lease 修复、离线聚焦回归、真实 PostgreSQL/Redis/MinIO 集成与异步队列关闭兼容修复均已完成。
 > 基线提交：`23c17b5 feat: polish learning workspace UI and review flows`
 >
 > 重要区分：`65505dd` 已包含 Task 2.4 SiliconFlow provider、CLI、测试和 benchmark 文档；Task 3.1 已完成并通过真实 PostgreSQL/pgvector/RLS 验证。本轮账号删除兼容性修复、动态 MinIO 端口文档、集成 teardown 诊断和最新 benchmark 证据将随本次提交推送。Task 3.2 尚未开始。
+
+## 0. 本次会话交接覆盖（2026-10-11，优先于下方历史内容）
+
+本次会话的直接目标是执行并记录目标文件
+`C:\Users\asus\.codex\attachments\fdf43f71-e3f2-49eb-b70b-8e2d924c592b\goal-objective.md` 中的前端视觉与交互升级要求。该目标文件的硬约束是：**只修改 `frontend/` 前端代码，不修改后端 API、数据库、认证逻辑和业务结构**。目标文件要求先依据 `PRODUCT.md` 设计和 self-review，再完成前端实现、启动开发服务、用浏览器/Playwright 检查 375/414/768/1024/1440px 及手机横屏，并运行 format、lint、typecheck、unit test、build 和可用时的 E2E。
+
+### 本次前端实现
+
+产品方向统一为 `PRODUCT.md` 定义的“温润学术”：纯白背景、苔藓绿主色、少量暖琥珀、深墨绿文字、低干扰浅表面；移除蓝紫渐变、渐变文字、玻璃模糊、发光阴影、装饰性彩色背景和卡片墙。全局 token、字体、字号/行高、间距、圆角、阴影、动效、z-index、focus-visible 和 reduced-motion 规则集中在 `frontend/src/app/globals.css`。中文阅读使用 `LXGW WenKai`/霞鹜文楷回退栈，UI 使用系统中文字体；当前没有新增实际字体文件或远程字体依赖。
+
+已修改的前端视觉/交互文件：
+
+- `frontend/src/app/globals.css`
+- `frontend/src/app/page.tsx`
+- `frontend/src/app/(auth)/login/page.tsx`
+- `frontend/src/app/(auth)/register/page.tsx`
+- `frontend/src/components/Header.tsx`
+- `frontend/src/components/AppSidebar.tsx`
+- `frontend/src/components/QuizCard.tsx`
+- `frontend/src/components/review/MistakeList.tsx`
+- `frontend/src/components/review/ReviewWorkbench.tsx`
+- 与上述功能对应的前端测试和 `frontend/src/lib/api.ts`
+
+具体行为变化：
+
+- 主工作台保留问答、Quiz、Review 业务流程，增加移动 Sidebar 抽屉、遮罩、Escape 关闭、tabpanel 语义和稳定的 mode panel flex 约束。
+- Header 增加移动菜单、模式 tab 的 `id`/`aria-controls`、左右方向键焦点移动、管理员入口和明确的图标按钮名称。
+- Sidebar 修复删除/下载按钮重叠，增加关闭按钮、遮罩和约 44px 的图标点击区域；保留会话、资料、上传、下载和删除逻辑。
+- Quiz 提交增加 submitting 状态、防重复提交、可恢复的 API 错误反馈和“正在提交…”状态。
+- Review 错题条目支持键盘 Enter/Space 选择；订正、掌握、每日复习、相似题、错因分析、计划、导出和生成练习等异步操作统一捕获错误并保留重试入口；移动端顺序为摘要 → 筛选 → 错题列表 → 详情 → 辅助信息。
+- 登录/注册表单补充稳定的 `id`/label 关联、注册密码帮助文案和用户名长度校验，保留原认证 API 与跳转流程。
+- Admin tabs 补充 `tablist`、`tabpanel`、`aria-controls`/`aria-labelledby` 关系；管理表格补充隐藏 caption 与列标题 `scope`，不改变管理 API 或业务流程。
+- 复核移动资料侧栏后修正删除按钮定位：使用资料删除专用 class 将删除与下载图标分别固定在右侧两个点击区域，避免操作重叠。
+
+### 当前树中的独立 Admin/后端差异
+
+当前工作树还包含管理员后台及后端认证/API 的未提交差异。这些差异不能归入上面的“只改 frontend”视觉任务，也不能因为本交接而回滚。相关文件包括：
+
+- 前端：`frontend/src/app/admin/page.tsx`、`frontend/src/components/admin/AdminGate.tsx`、`frontend/src/components/admin/AdminPage.tsx`、Admin 测试。
+- 后端：`backend/app/api/admin.py`、`backend/app/schemas/auth.py`、`backend/app/services/auth_service.py`、后端认证测试，以及 `README.md`、`docs/architecture/api-contracts.md` 等文档。
+
+Admin 当前已实现管理员入口、邀请码/用户分页列表、用户和邀请码状态控制、资料任务查看/优先级/重试；后端列表做脱敏，并保护管理员不能禁用自己或最后一个启用管理员。分页请求使用请求序号防止乱序响应覆盖；资料任务目前最多展示 100 条，完整任务分页仍是后续范围。新会话开始时先用 `git status --short --branch` 和 `git diff --stat` 区分这些差异，再决定是否继续审查或收口；不要 reset、checkout、清理或覆盖现有改动。
+
+### 已完成验证与未完成验证
+
+已记录的前端验证：
+
+- `npm run format:check`：通过。
+- `npm run lint`：通过。
+- `npm run typecheck`：通过。
+- `npm test`：24 个测试文件、114 项测试通过；存在既有的非阻断 React `act(...)` 警告。
+- 顶部 Admin 收口记录中的前端 `111 passed` 属于此前不同时间/范围的验证记录，不与本次视觉回归的 `114 passed` 混用。
+- `npm run build`：通过。
+- `npm run test:e2e`：当前最终工作树顺序运行 `6 passed`，覆盖登录、注册、问答、Quiz、Review 和资料上传入口；仅有 Playwright 开发服务的 `NO_COLOR` 环境变量提示。
+- `frontend/.responsive-check.mjs`：375/414/768/1024/1440px 与 812×375 横屏共 36 组页面检查全部无横向溢出、无 console error；已重新生成 `frontend/screenshots/`，并人工复核移动端 Review/Admin 与桌面 Admin，之前构建并发造成的旧 Admin 500 截图已被稳定服务结果覆盖。
+- 追加修正后再次完成格式、lint、类型、单元测试、响应式检查和生产构建；响应式 36 组仍全部通过。
+- 本次最终收口后再次通过 `npm run format:check`、`npm run lint`、`npm run typecheck`、`npm test`、`npm run build` 和 `npm run test:e2e`。当前前端开发服务已重新启动在 `http://127.0.0.1:3000`，后端当前监听 `127.0.0.1:8000`。
+
+当前 `HEAD` 为 `6756670 (fix: close Task 3.1 review gaps)`，`main` 与 `origin/main` 同步，但工作树脏且未提交。当前前端使用 `http://127.0.0.1:3000`，后端使用 `http://127.0.0.1:8000`；不要假定其他本地端口上的旧服务内容一致。未跟踪的 `.gitattributes`、`backend/coverage.xml`、`backend/tests/test_api/test_admin_resources.py`、`frontend/.capture-screenshots.mjs`、`frontend/screenshots/` 和 Admin 测试/页面均属于当前工作树资产，不要删除。
+
+### 新会话建议顺序
+
+1. 先读本节、`PRODUCT.md` 和目标文件，再运行 `git status --short --branch`、`git diff --stat`；把前端视觉差异与 Admin/后端差异分开记录。
+2. 确认/启动稳定的前端开发服务，浏览器复核 1440、1024、768、414、375 和手机横屏：主工作台三模式、移动 Sidebar 开关/Escape/遮罩、Review 三列与详情滚动、Admin tabs/表格/状态、登录注册和 Header 溢出。
+3. 在最终工作树重新运行 `cd frontend; npm run format:check; npm run lint; npm run typecheck; npm test; npm run build; npm run test:e2e`，记录 E2E 是否受运行服务、测试数据或端口影响。
+4. 深度检查 Admin 的 `tablist`/`tabpanel`、表格 `caption`/`scope`、小屏滚动、按钮点击区域和 loading/error/empty 状态；检查真实 Review 数据下的三列布局。
+5. 最后查看 `git diff`，确认前端业务 API/认证调用未被改变；除非用户另行授权，不要推送、合并或回滚任何现有改动。
 
 ## 1. 给新会话的执行指令
 

@@ -72,6 +72,11 @@
 | `POST /api/auth/invites` | 管理员 | 创建限次、可过期的邀请码；明文只在创建响应中返回 |
 | `PATCH /api/auth/invites/{id}` | 管理员 | 禁用或恢复邀请码 |
 | `PATCH /api/auth/users/{id}` | 管理员 | 禁用或恢复账号；目标不存在返回 `NOT_FOUND` |
+| `GET /api/admin/invites` | 管理员 | 分页返回邀请码元数据；`data` 不含明文或 `code_hash`，分页参数为 `offset`/`limit` |
+| `GET /api/admin/users` | 管理员 | 分页返回用户公开字段；不含密码哈希、会话或令牌 |
+| `GET /api/admin/material-jobs` | 管理员 | 查看最多 100 条资料处理任务；响应不含对象存储细节 |
+| `PATCH /api/admin/material-jobs/{id}/priority` | 管理员 | 调整任务优先级 |
+| `POST /api/admin/material-jobs/{id}/retry` | 管理员 | 重试资料处理任务 |
 
 - Access、Refresh 和 CSRF Cookie 分别使用 `/`、`/api/auth`、`/` Path；会话 Cookie 默认 `Secure`、`SameSite=Lax`，Access/Refresh 为 `HttpOnly`。
 - Cookie 认证的 `POST`、`PUT`、`PATCH`、`DELETE` 请求必须发送与 `csrf_token` Cookie 一致的 `X-CSRF-Token`，并与 Access Token 内的 CSRF 绑定哈希一致。

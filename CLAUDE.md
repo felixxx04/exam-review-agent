@@ -2,7 +2,7 @@
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+**Tradeoff:** Prefer clear assumptions and minimal changes; ask only when an unresolved ambiguity could materially change the result.
 
 ## 1. Think Before Coding
 
@@ -12,7 +12,7 @@ Before implementing:
 - State your assumptions explicitly. If uncertain, ask.
 - If multiple interpretations exist, present them - don't pick silently.
 - If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+- If uncertainty could materially affect correctness, safety, or scope, state it and ask; otherwise make a reasonable, low-risk assumption and proceed.
 
 ## 2. Simplicity First
 
@@ -58,7 +58,7 @@ For multi-step tasks, state a brief plan:
 3. [Step] → verify: [check]
 ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+Use the request and project conventions as success criteria; continue through relevant verification, and report any remaining uncertainty or blocker.
 
 ---
 

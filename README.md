@@ -92,7 +92,7 @@ uvicorn app.main:app --reload --port 8000
 python -m app.cli.create_admin admin --display-name "Administrator"
 ```
 
-管理员登录后可通过 `POST /api/auth/invites` 创建限次、可过期的邀请码，并通过 `PATCH /api/auth/invites/{id}` 禁用或恢复邀请码。普通用户在 `http://localhost:3000/register` 使用邀请码注册；已有账号从 `/login` 登录。
+管理员登录后可从工作台 Header 的盾牌入口进入 `http://localhost:3000/admin` 管理后台，也可直接访问该路径。后台提供邀请码列表/创建/禁用恢复、用户禁用恢复，以及资料处理任务查看、优先级调整和失败重试；后端仍以 `require_admin` 作为最终权限边界。邀请码明文只在创建响应和当前页面创建结果中显示，列表不返回邀请码或其哈希。对应 API 为 `GET /api/admin/invites`、`GET /api/admin/users` 和 `GET/PATCH/POST /api/admin/material-jobs...`，邀请码和用户状态变更仍使用 `POST/PATCH /api/auth/...`。普通用户在 `http://localhost:3000/register` 使用邀请码注册；已有账号从 `/login` 登录。
 
 运行状态端点：
 
