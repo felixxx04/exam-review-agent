@@ -10,8 +10,8 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">研</span><div><strong>期末复习引擎</strong><small>操作系统原理</small></div></div>
-      <div class="top-actions"><span id="model-badge" class="status-pill">正在读取配置…</span><button id="reset-button" class="ghost-button">重置样例</button></div>
+      <div class="brand"><span class="brand-mark">研</span><div><strong>期末复习引擎</strong><small id="brand-course">操作系统原理</small></div></div>
+      <div class="top-actions"><span id="model-badge" class="status-pill">正在读取配置…</span><button id="reset-button" class="ghost-button">重置当前会话</button></div>
     </header>
     <main class="page-grid">
       <section class="main-column">
@@ -19,7 +19,7 @@
           <h1>期末复习，<span>从一次诊断开始。</span></h1>
           <div class="action-row">
             <button id="start-diagnostic" class="primary-button">开始诊断</button>
-            <span class="muted-copy">约 15 分钟 · 20 道题 · 可重置</span>
+            <span id="start-hint" class="muted-copy">约 15 分钟 · 20 道题 · 可重置</span>
           </div>
           <p class="lede">用一份诊断卷找出薄弱知识点，再通过带页码的复习任务和新题复测确认掌握。</p>
         </div>
@@ -48,17 +48,18 @@
         </div>
         <div class="course-card">
           <span class="eyebrow">课程范围</span>
-          <dl><div><dt>课程</dt><dd>操作系统原理</dd></div><div><dt>课件</dt><dd>课程资料</dd></div><div><dt>诊断题</dt><dd>20 道</dd></div></dl>
+          <dl><div><dt>课程</dt><dd id="course-name">操作系统原理</dd></div><div><dt>覆盖文件</dt><dd id="course-files">课程样例</dd></div><div><dt>覆盖块数</dt><dd id="course-blocks">15</dd></div><div><dt>资料字数</dt><dd id="course-words">—</dd></div></dl>
           <button id="report-button" class="secondary-button">查看评测报告</button>
         </div>
       </aside>
     </main>
     <footer>
-      <p>演示版使用预置课程资料和轻量检索，页码引用以样例课件为准。未配置生成模型时仅展示检索摘录。</p>
+      <p>上传课件只保存在当前浏览器会话对应的服务内存中，重置或服务重启后清除。启用生成模型后，所选课件块会发送给模型服务生成诊断题。支持 PPTX、DOCX、TXT、MD，单文件上限 8 MiB，本次合计上限 12 MiB。PDF 暂不支持，可另存为上述格式后上传。未配置生成模型时不能生成诊断题，但仍可使用课件检索问答。</p>
+      <p id="access-status">访问模式：公开演示</p>
       <p class="footer-links"><a href="/report.html" target="_blank" rel="noreferrer">评测报告页</a></p>
     </footer>
   </div>
-  <dialog id="report-dialog" class="report-dialog" aria-labelledby="report-title"><div class="dialog-head"><div><span class="eyebrow">阶段 2 / 3 评测</span><h2 id="report-title">指标与边界</h2></div><button id="close-report" class="icon-button" aria-label="关闭评测报告">×</button></div><div id="report-content"></div></dialog>
+  <dialog id="report-dialog" class="report-dialog" aria-labelledby="report-title"><div class="dialog-head"><div><span class="eyebrow">阶段 2 / 8 评测</span><h2 id="report-title">指标与边界</h2></div><button id="close-report" class="icon-button" aria-label="关闭评测报告">×</button></div><div id="report-content"></div></dialog>
   <div id="toast" class="toast" role="status"></div>
   <script src="/app.js" defer></script>
 </body>

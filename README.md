@@ -231,7 +231,7 @@ curl http://127.0.0.1:8787/health/live
 
 部署到 Altare 时运行 `bash demo/deploy.sh`。脚本使用 tmux 或 nohup 保活，`watchdog.sh` 做健康检查和重启，隧道选免注册的 cloudflared quick tunnel。没有 `MODELSCOPE_TOKEN` 时页面会明确标为检索摘录模式，不会把摘录冒充生成答案。详细差异和 HR 路径见 [`demo/README.md`](demo/README.md)。
 
-**Demo 链接**：`https://separate-quebec-sampling-journals.trycloudflare.com`（占位）。
+**Demo 链接**：`https://meditation-juvenile-journalist-appearance.trycloudflare.com`（占位）。
 
 ### 测试分类
 

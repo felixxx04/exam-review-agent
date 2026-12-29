@@ -43,3 +43,9 @@
 阶段 2 的评测脚本可直接将每个 JSON 文件解析为数组，按对象的 `id` 稳定识别样本。检索评测用 `question` 作为查询，`citations` 作为正确依据集合，`type` 区分可回答、多依据和拒答样本，`expected_answer` 用于答案支持与正确性核验。`knowledge_point` 可用于分组统计。诊断评测用 `question`、`options`、`correct_answer` 和引用字段核验题目；轨迹评测逐条读取 `initial_wrong_knowledge_point`、`initial_error_cause`、`targeted_task`、`retest_question` 及两种复测状态期望。
 
 JSON 中 `source` 和 `slides` 是并行数组，`citations` 是推荐的无歧义读取方式。对 `no_evidence` 样本，空 `citations` 是预期值，脚本应评估拒答行为而不计算有效支持页码。若实现自动指标，仍需保留人工核验入口，尤其是答案支持性、引用页码和诊断题合格度。
+
+## 阶段8双课程扩展
+
+新增 `multicourse_eval.json` 使用 Hive 数据定义与 Hive 函数（二）的 25 个原始种子块，并包含操作系统课程的 15 块作为课程过滤对照。共 40 条样本，30 条可答、10 条无依据，其中 5 条多依据、5 条 hard negative、5 条明确跨课程拒答。`hard_negative_candidates` 是相近候选线索，不是标注支持页。每条正向引用均保留种子块的精确文件名和页码范围。
+
+来源对照、答案支持、拒答漏项和课程串检索由人工逐条核对。检索数值由 `python3 -B eval/run_multicourse_eval.py` 复算。拒答阈值在这组 10 条无依据样本内校准，不能当作独立验证结果。当前未设置 `MODELSCOPE_TOKEN`，生成模型答案正确性未测。

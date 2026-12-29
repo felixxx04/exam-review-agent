@@ -14,6 +14,8 @@
   const assistantPanel = document.querySelector('#assistant-panel');
   const modelBadge = document.querySelector('#model-badge');
   const toast = document.querySelector('#toast');
+  const startButton = document.querySelector('#start-diagnostic');
+  const startHint = document.querySelector('#start-hint');
   let state = null;
   const askMode = document.querySelector('#ask-mode');
   const askHint = askResult.textContent;
@@ -25,9 +27,11 @@
   })[char]);
   const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const api = async (path, options = {}) => {
+    const isForm = options.body instanceof FormData;
+    const headers = { ...(isForm ? {} : { 'Content-Type': 'application/json' }), ...(options.headers || {}) };
     const response = await fetch(path, {
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-      signal: AbortSignal.timeout(25000),
+      headers,
+      signal: AbortSignal.timeout(45000),
       ...options,
     });
     const data = await response.json();
@@ -56,7 +60,9 @@
     } catch (error) {
       const message = error.message === 'no_seeded_task'
         ? '这题还没有预置复习任务，可以继续下一题。'
-        : '请求未完成，请重试。';
+        : (!error.message || /^[A-Za-z0-9_ -]+$/.test(error.message)
+          ? '请求未完成，请重试。'
+          : error.message);
       if (errorTarget === toast) showToast(message);
       else errorTarget.textContent = message;
     } finally {
@@ -93,6 +99,7 @@
     });
   }
   const formatSlides = (slides) => {
+    if (/^(第\s*\d+\s*页|段落\s*\d+|行\s*\d+)/.test(String(slides ?? ''))) return String(slides);
     const [start, end] = String(slides ?? '').split(/[-–]/);
     return end && start !== end ? `页码范围 ${start}–${end}` : `第 ${start} 页`;
   };
@@ -146,16 +153,76 @@
     </div>`;
   }
   function renderHome() {
+    const custom = state.course_mode === 'custom';
+    const coverage = state.custom_course;
+    startButton.textContent = custom ? '生成课件诊断题' : '开始诊断';
+    startHint.textContent = custom
+      ? (state.generation_enabled ? '由生成模型基于课件块生成并附来源' : '未配置生成模型时无法生成，课件问答检索仍可用')
+      : '约 15 分钟 · 20 道题 · 可重置';
+    document.querySelector('#course-name').textContent = custom ? '自有课程' : '操作系统原理';
+    document.querySelector('#brand-course').textContent = custom ? '自有课程 · 会话内' : '操作系统原理';
+    askResult.textContent = custom
+      ? '仅检索当前会话上传的课件块，回答会附文件与页或块来源。'
+      : askHint;
+    document.querySelector('#course-files').textContent = custom
+      ? `${coverage?.file_count || 0} 个文件` : '15 个预置课件块';
+    document.querySelector('#course-blocks').textContent = custom ? String(coverage?.chunk_count || 0) : '15';
+    document.querySelector('#course-words').textContent = custom ? `${coverage?.word_count || 0} 字` : '样例资料';
+    document.querySelector('#access-status').textContent = `访问模式：${state.access_mode || '公开演示'}`;
+    const customQuestions = state.custom_questions || [];
+    const questionCards = customQuestions.map((question, index) => {
+      const previous = state.custom_answers?.find((answer) => answer.question_id === question.id);
+      return `<article class="custom-question"><div class="question-meta"><span>课件诊断 ${index + 1} / ${customQuestions.length}</span><span>${escapeHtml(question.knowledge_point)}</span></div><h3>${escapeHtml(question.question)}</h3><div class="option-list">${question.options.map((option) => {
+        const value = /^[A-D]\./.test(option) ? option.charAt(0) : option;
+        return `<label class="option"><input type="radio" name="answer-${escapeHtml(question.id)}" value="${escapeHtml(value)}" ${previous?.answer === value ? 'checked' : ''}><span>${escapeHtml(option)}</span></label>`;
+      }).join('')}</div><p class="custom-source">依据 · ${escapeHtml(question.source)} · ${escapeHtml(formatSlides(question.slides))} · ${escapeHtml(question.chunk_id)}</p><button class="secondary-button custom-submit" data-question="${escapeHtml(question.id)}">核对答案</button><p class="custom-feedback" role="status">${previous ? (previous.correct ? '上次回答正确。' : '上次回答未正确。') : ''}</p></article>`;
+    }).join('');
     app.innerHTML = `<div class="home-controls">
-      <span class="eyebrow">课程样例</span>
-      <h2>诊断设置</h2>
+      <span class="eyebrow">课程资料</span>
+      <h2>选择课程与导入课件</h2>
       <div class="setting-grid">
-        <div class="field"><label for="course-field">课程资料</label><input id="course-field" value="${escapeHtml(state.material)}" readonly></div>
+        <div class="field"><label for="course-select">课程资料</label><select id="course-select" class="select-field"><option value="sample" ${custom ? '' : 'selected'}>操作系统原理 · 预置样例课</option><option value="custom" ${custom ? 'selected' : ''} ${coverage ? '' : 'disabled'}>自有课程${coverage ? ` · ${coverage.file_count} 个文件` : ''}</option></select></div>
         <div class="field"><label for="exam-date">考试日期</label><input id="exam-date" type="date" value="${escapeHtml(state.exam_date)}"></div>
       </div>
-      <p class="muted-copy">可以先做一题，答错后直接进入定向复习，也可以完成全部 20 道诊断题。</p>
+      <form id="upload-form" class="upload-box"><label for="course-files-input">导入自己的课件</label><input id="course-files-input" name="files" type="file" accept=".pptx,.docx,.txt,.md,.pdf" multiple><div class="muted-copy">支持 PPTX / DOCX / TXT / MD · 单文件 ≤ 8 MiB · 总计 ≤ 12 MiB。PDF 暂不支持。</div><button class="secondary-button" type="submit">上传并建立课程索引</button></form>
+      ${custom ? `<section class="coverage-summary"><strong>资料覆盖范围</strong><p>${escapeHtml((coverage?.files || []).join('、'))}</p><span>${coverage?.file_count || 0} 个文件 · ${coverage?.chunk_count || 0} 个块 · ${coverage?.word_count || 0} 字</span></section>` : '<p class="muted-copy">预置样例课保留 20 道诊断题与定向复习闭环。导入自有课件后可生成带来源块的诊断题，并围绕上传资料检索问答。</p>'}
+      <p class="muted-copy">${custom ? '上传内容仅保留在当前会话内存中。可随时切回预置样例课。' : '可以先做一题，答错后直接进入定向复习，也可以完成全部 20 道诊断题。'}</p>
       <div class="promise-grid"><div class="promise"><strong>答案回到页码</strong><span>每个结论附课件文件和页码。</span></div><div class="promise"><strong>资料不足会拒答</strong><span>没有依据时直接说明。</span></div><div class="promise"><strong>答错改变下一步</strong><span>可能错因 → 复习任务 → 新题复测。</span></div></div>
+      ${customQuestions.length ? `<section class="generated-questions"><div class="section-heading"><div><span class="eyebrow">来源可核验</span><h2>课件诊断题</h2></div></div>${questionCards}</section>` : ''}
     </div>`;
+    document.querySelector('#course-select').addEventListener('change', async (event) => {
+      try { state = stateFrom(await post('/api/course/select', { mode: event.target.value })); render(); }
+      catch (error) { showToast(error.message); }
+    });
+    document.querySelector('#upload-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const input = document.querySelector('#course-files-input');
+      if (!input.files.length) { showToast('先选择至少一个课件文件'); return; }
+      await runAction(event.currentTarget.querySelector('button'), '解析并索引中…', async () => {
+        const form = new FormData();
+        [...input.files].forEach((file) => form.append('files', file, file.name));
+        const result = await api('/api/course/upload', { method: 'POST', body: form });
+        state = result.state;
+        render();
+        showToast(`已导入 ${result.course.file_count} 个文件，生成 ${result.course.chunk_count} 个课件块`);
+      });
+    });
+    document.querySelectorAll('.custom-submit').forEach((button) => button.addEventListener('click', async () => {
+      const id = button.dataset.question;
+      const selected = [...document.querySelectorAll('input[type="radio"]')].find((input) => input.name === `answer-${id}` && input.checked);
+      if (!selected) { showToast('先选择一个答案'); return; }
+      await runAction(button, '核对中…', async () => {
+        const result = await post('/api/diagnostic/custom-answer', { question_id: id, answer: selected.value });
+        const answer = { question_id: id, answer: selected.value, correct: result.correct };
+        state.custom_answers = [...(state.custom_answers || []).filter((item) => item.question_id !== id), answer];
+        button.nextElementSibling.textContent = result.correct
+          ? `回答正确 · 答案 ${result.correct_answer} · 来源 ${result.evidence.source} · ${formatSlides(result.evidence.slides)}`
+          : `回答未正确 · 正确答案 ${result.correct_answer} · 来源 ${result.evidence.source} · ${formatSlides(result.evidence.slides)}`;
+        citationCount.textContent = '1 条';
+        evidencePanel.className = '';
+        evidencePanel.innerHTML = `<div class="evidence-item"><div class="evidence-source">${escapeHtml(result.evidence.source)}</div><div class="evidence-page">${escapeHtml(formatSlides(result.evidence.slides))}</div><p class="evidence-key">${escapeHtml(result.evidence.excerpt)}</p></div>`;
+      });
+    }));
   }
   function renderQuestion(question) {
     if (!question) { renderDiagnosticComplete(); return; }
@@ -240,7 +307,7 @@
     else renderHome();
   }
   function resetDemo(event) {
-    changeState(event.currentTarget, '/api/reset', {}, '重置中…', '样例状态已重置');
+    changeState(event.currentTarget, '/api/reset', {}, '重置中…', '当前会话已重置');
   }
   function openReport(event) {
     runAction(event.currentTarget, '加载中…', async () => {
@@ -269,6 +336,16 @@
     }, askResult);
   });
   document.querySelector('#start-diagnostic').addEventListener('click', (event) => {
+    if (state?.course_mode === 'custom') {
+      runAction(event.currentTarget, '生成中…', async () => {
+        const result = await post('/api/diagnostic/generate');
+        state.custom_questions = result.questions;
+        state.custom_answers = [];
+        render();
+        showToast(`已生成 ${result.total} 道带课件来源的诊断题`);
+      });
+      return;
+    }
     const exam_date = document.querySelector('#exam-date').value;
     changeState(event.currentTarget, '/api/diagnostic/start', { exam_date }, '开始中…', '诊断已开始');
   });

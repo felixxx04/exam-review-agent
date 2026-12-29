@@ -1,0 +1,614 @@
+[
+  {
+    "id": "HIVE-01",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 新建表默认属于哪类表？删除时会怎样？",
+    "expected_answer": "默认是内部表。删除时元数据和数据文件都会删除。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "2-6"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-02",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 外部表删除后，表数据文件会怎样？",
+    "expected_answer": "只删除表元数据，不删除数据文件。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "7-9"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-03",
+    "course": "数据仓库与建模技术",
+    "question": "怎样把 Hive 外部表改为内部表，EXTERNAL 属性写什么？",
+    "expected_answer": "用 alter table 设置 tblproperties，EXTERNAL 写字符串 FALSE，大小写固定。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "10-12"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-04",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 对技术类复印机的查询示例，筛选了哪些字段？",
+    "expected_answer": "筛选 category 等于技术且 subcategory 等于复印机的产品，并统计数量。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "14-15"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-05",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 分区的作用是什么，静态和动态分区如何区分？",
+    "expected_answer": "分区按字段将数据存为目录，便于管理和过滤。静态值由用户指定，动态值由数据推断。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "16-19"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-06",
+    "course": "数据仓库与建模技术",
+    "question": "向静态分区表导入产品数据时，怎样指定分区？",
+    "expected_answer": "导入语句中指定 partition(class=具体值)，建表时声明分区字段。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "20-21"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-07",
+    "course": "数据仓库与建模技术",
+    "question": "怎样查看 Hive 的所有分区并删除指定日期分区？",
+    "expected_answer": "使用 show partitions 查看，使用 alter table drop partition 删除。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "22-24"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-08",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 动态分区插入前需要开启什么配置？",
+    "expected_answer": "设置 hive.exec.dynamic.partition=true，并将 hive.exec.dynamic.partition.mode 设为 nostrict。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "25-29"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-09",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 创建按 id 字段分成 4 个桶的表，关键语句是什么？",
+    "expected_answer": "clustered by(id) into 4 buckets。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "30-31"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-10",
+    "course": "数据仓库与建模技术",
+    "question": "直接 load data 到分桶表会产生桶文件吗？课件建议怎样导入？",
+    "expected_answer": "不会。先将数据导入中间表，再 insert into 分桶表 select 数据。",
+    "type": "grounded",
+    "difficulty": "hard",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "32-34"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-11",
+    "course": "数据仓库与建模技术",
+    "question": "课件列出哪些条件可让两个分桶大表按桶对应 join？",
+    "expected_answer": "两表都是大表和分桶表，且 A 表桶数是 B 表桶数的倍数或因子。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "35-36"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-12",
+    "course": "数据仓库与建模技术",
+    "question": "窗口函数与 group by 在输出明细行方面有什么区别？",
+    "expected_answer": "窗口函数保留原表全部数据，group by 只保留分组聚合结果。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "12-15"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-13",
+    "course": "数据仓库与建模技术",
+    "question": "怎样按支付渠道汇总订单金额并保留每笔订单？",
+    "expected_answer": "使用 sum(total_amount) over(partition by payment_method)。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "8-11"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-14",
+    "course": "数据仓库与建模技术",
+    "question": "rows between 2 preceding and current row 表示哪个窗口范围？",
+    "expected_answer": "从前面两行到当前行。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "12-15"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-15",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 的 lag 和 lead 分别读取窗口中哪个方向的数据？",
+    "expected_answer": "lag 读取向上指定行的数据，lead 读取向下指定行的数据。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "19-22"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-16",
+    "course": "数据仓库与建模技术",
+    "question": "rank、dense_rank、row_number 的并列排序行为有何区别？",
+    "expected_answer": "rank 并列后跳号，dense_rank 并列后连续，row_number 每行序号不重复。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "19-22"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-17",
+    "course": "数据仓库与建模技术",
+    "question": "找每种支付渠道最近一笔订单且不考虑重复，示例用了什么？",
+    "expected_answer": "按渠道分区、日期降序使用 row_number，并筛选 rn=1。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "23-25"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-18",
+    "course": "数据仓库与建模技术",
+    "question": "ntile(2) 按支付渠道与日期排序可用于什么？",
+    "expected_answer": "在每个支付渠道内分成两个切片，可用于选取一半订单。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "35-39"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-19",
+    "course": "数据仓库与建模技术",
+    "question": "NVL 怎样把 scholarship 字段的 Null 替换为 0？",
+    "expected_answer": "使用 nvl(scholarship, 0)，空值返回替代值，否则返回字段原值。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "35-39"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-20",
+    "course": "数据仓库与建模技术",
+    "question": "Explode 数组后产生什么结果？怎样在查询中使用展开列？",
+    "expected_answer": "数组元素展开为多行，可用 LATERAL VIEW EXPLODE 引入展开列。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "40-43"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-21",
+    "course": "数据仓库与建模技术",
+    "question": "怎样把每部电影的 category 数组展开为每行一个分类？",
+    "expected_answer": "使用 lateral view explode(category)，并将展开列命名为 category_name。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "40-43"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-22",
+    "course": "数据仓库与建模技术",
+    "question": "Hive Word Count 示例如何切词并统计各词出现次数？",
+    "expected_answer": "先 split 拆词，再 explode 展开，最后按 word group by 并 count。",
+    "type": "multi",
+    "difficulty": "multi",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "48-51"
+      },
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "52-57"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-23",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 自定义函数有哪些类型，UDF 如何注册？",
+    "expected_answer": "UDF 一进一出，UDAF 多进一出，UDTF 一进多出。UDF 编译打包加入 classpath 后用 create temporary function 注册。",
+    "type": "multi",
+    "difficulty": "multi",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "52-57"
+      },
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "58-64"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-24",
+    "course": "数据仓库与建模技术",
+    "question": "窗口 sum 按日期排序时，课件说默认从哪一行累计到哪一行？",
+    "expected_answer": "默认从第一行累计到当前行。",
+    "type": "multi",
+    "difficulty": "multi",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "12-15"
+      },
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "16-18"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-25",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 分桶如何决定记录落入哪个桶？",
+    "expected_answer": "对分桶字段哈希，再对桶数求余，余数相同的记录进入同一桶。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "25-29"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-M01",
+    "course": "数据仓库与建模技术",
+    "question": "内部表和外部表的删除行为及适用场景分别是什么？",
+    "expected_answer": "内部表删除元数据与数据，适合 Hive 管理的中间或结果表。外部表只删元数据，适合保留共享数据文件。",
+    "type": "multi",
+    "difficulty": "multi",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "2-6"
+      },
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "7-9"
+      },
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "10-12"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-M02",
+    "course": "数据仓库与建模技术",
+    "question": "窗口函数如何保留订单明细并计算渠道累计金额？",
+    "expected_answer": "按 payment_method 分区并按 order_date 排序求 sum，窗口函数保留明细行。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "8-11"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-M03",
+    "course": "数据仓库与建模技术",
+    "question": "窗口 frame 怎样表示从首行到当前行，以及最近三行？",
+    "expected_answer": "unbounded preceding 到 current row 表示首行至当前行，2 preceding 到 current row 覆盖前两行至当前行。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "16-18"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-M04",
+    "course": "数据仓库与建模技术",
+    "question": "怎样将逗号分隔词展开成行并统计词频？",
+    "expected_answer": "split 拆分字符串，explode 展开，再按词 group by 并 count。",
+    "type": "multi",
+    "difficulty": "multi",
+    "citations": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "48-51"
+      },
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "52-57"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-M05",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 分桶表如何创建，桶内排序对连接有什么作用？",
+    "expected_answer": "使用 clustered by、sorted by 和 into N buckets。桶内排序可让桶连接采用归并排序。",
+    "type": "grounded",
+    "difficulty": "routine",
+    "citations": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "32-34"
+      }
+    ],
+    "cross_course": false
+  },
+  {
+    "id": "HIVE-N01",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 的分桶数量必须是 2 的整数次幂吗？",
+    "expected_answer": "",
+    "type": "no_evidence",
+    "difficulty": "hard",
+    "citations": [],
+    "cross_course": false,
+    "hard_negative_candidates": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "30-31"
+      }
+    ]
+  },
+  {
+    "id": "HIVE-N02",
+    "course": "数据仓库与建模技术",
+    "question": "Hive 窗口函数 RANGE 默认帧按毫秒时间间隔计算吗？",
+    "expected_answer": "",
+    "type": "no_evidence",
+    "difficulty": "hard",
+    "citations": [],
+    "cross_course": false,
+    "hard_negative_candidates": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "12-15"
+      },
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "16-18"
+      }
+    ]
+  },
+  {
+    "id": "HIVE-N03",
+    "course": "数据仓库与建模技术",
+    "question": "课件规定 ORC 文件的 ZLIB 压缩级别和默认块大小是多少？",
+    "expected_answer": "",
+    "type": "no_evidence",
+    "difficulty": "hard",
+    "citations": [],
+    "cross_course": false,
+    "hard_negative_candidates": [
+      {
+        "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+        "slides": "2-6"
+      }
+    ]
+  },
+  {
+    "id": "HIVE-N04",
+    "course": "数据仓库与建模技术",
+    "question": "Row_Number 在排序键相同时按哪个主键保证稳定顺序？",
+    "expected_answer": "",
+    "type": "no_evidence",
+    "difficulty": "hard",
+    "citations": [],
+    "cross_course": false,
+    "hard_negative_candidates": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "27-30"
+      },
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "31-34"
+      }
+    ]
+  },
+  {
+    "id": "HIVE-N05",
+    "course": "数据仓库与建模技术",
+    "question": "Hive UDF 能否直接用 Python 编写并由课件中的 Java 类加载器执行？",
+    "expected_answer": "",
+    "type": "no_evidence",
+    "difficulty": "hard",
+    "citations": [],
+    "cross_course": false,
+    "hard_negative_candidates": [
+      {
+        "source": "8.2 Hive函数（二）.pptx",
+        "slides": "58-64"
+      }
+    ]
+  },
+  {
+    "id": "CROSS-01",
+    "course": "数据仓库与建模技术",
+    "question": "父子进程如何通过无名管道通信？",
+    "expected_answer": "",
+    "type": "no_evidence",
+    "difficulty": "cross-course",
+    "citations": [],
+    "cross_course": true
+  },
+  {
+    "id": "CROSS-02",
+    "course": "数据仓库与建模技术",
+    "question": "共享内存同步是否需要信号量？",
+    "expected_answer": "",
+    "type": "no_evidence",
+    "difficulty": "cross-course",
+    "citations": [],
+    "cross_course": true
+  },
+  {
+    "id": "CROSS-03",
+    "course": "操作系统原理",
+    "question": "Hive 外部表删除会不会清理数据文件？",
+    "expected_answer": "",
+    "type": "no_evidence",
+    "difficulty": "cross-course",
+    "citations": [],
+    "cross_course": true
+  },
+  {
+    "id": "CROSS-04",
+    "course": "操作系统原理",
+    "question": "Hive 的 Rank 和 Dense_Rank 并列值如何编号？",
+    "expected_answer": "",
+    "type": "no_evidence",
+    "difficulty": "cross-course",
+    "citations": [],
+    "cross_course": true
+  },
+  {
+    "id": "CROSS-05",
+    "course": "操作系统原理",
+    "question": "Hive 窗口函数能否保证 fork 返回值在父子进程中不同？",
+    "expected_answer": "",
+    "type": "no_evidence",
+    "difficulty": "cross-course",
+    "citations": [],
+    "cross_course": true
+  }
+]

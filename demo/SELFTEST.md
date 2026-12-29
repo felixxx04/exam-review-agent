@@ -1,6 +1,26 @@
-# 阶段 7 · Demo 本地自测
+# 阶段 8 · Demo 本地自测
 
-2026-12-29，Python 3.12.3、Node.js 24.22.1。服务使用临时状态文件，未配置真实魔搭凭证。页面脚本与服务路由联测通过。**首屏位置只做了 DOM 和 CSS 校验，尚未完成浏览器像素实测。**
+2026-12-29，Python 3.12.3、Node.js 24.22.1。当前 Demo 服务状态按 cookie session id 保存在单进程内存，不创建状态 JSON。当前环境未配置 `MODELSCOPE_TOKEN`。
+
+## 阶段8验收路径
+
+| 项目 | 验证结果 |
+|---|---|
+| 课件上传 | 标准 multipart handler 收到 TXT 样例后解析为 1 块，显示文件/块/字数。Office 解析使用内存 zip 与 XML 样例覆盖 PPTX、DOCX。 |
+| 诊断题与问答 | JSDOM 页面流程完成上传 → 覆盖显示 → 模型生成路径（模型调用以本地 mock 代替）→ 显示块来源 → 提交答案；随后对上传内容问答并显示来源。真实无 token 路径返回明确的“无法生成诊断题”，课件问答继续可用。 |
+| 类型和大小边界 | PDF 返回暂不支持提示，未知扩展名被拒绝。单文件超过 8 MiB、单次总量超过 12 MiB 均返回 413。 |
+| 会话隔离 | 两个不同 session id 的课程、诊断状态互不可见。重置一个会话只删除该会话状态和上传块。切换预置课/自有课后，自有课保留在原会话内。 |
+| 访问码 | 直接测试了页面门、未授权 API 401、正确访问码换取签名 cookie、cookie 后授权，以及未配置访问码时公开状态。 |
+| 限流 | 上传 5 次/分钟，诊断生成 4 次/分钟，问答 60 次/分钟，均按会话计数。上传与生成的上限在接口测试中覆盖。 |
+| 答案泄漏 | 诊断题列表、当前题和生成题响应不返回正确答案；服务端提交后才返回判题结果。 |
+| 评测 | 双课程 40 条样本，25 个 Hive 块与 15 个操作系统块。Recall@5 30/30，MRR@5 0.7889，页码命中 30/30；拒答 7/10，可答误拒 3/30，跨课程拒答 4/5，难负例拒答 3/5。阈值在这 10 条拒答样本内校准。 |
+| 视觉 | 保留页注证据栏、苔绿纸面和原有分区。DOM/UI 流程通过，**未完成浏览器像素实测**。 |
+
+Python 标准库测试 15 项通过，`node demo/tests/test_ui.cjs` 输出 `PHASE8_DOM_FLOW_OK`。旧 OS 检索回归 `demo/tests/check_retrieval.py` 仍为 Recall@5 32/32、无依据拒答 8/8，返回引用覆盖仍有 `RETR-27` 一条缺第二页。双课程评测没有调用外部模型，所以答案有据且正确仍为未测。
+
+独立 viewport 脚本 `node demo/tests/check_viewports.cjs` 未运行成功，环境缺少 Playwright Chromium 可执行文件。没有下载浏览器或声称完成截图检查。
+
+## 阶段7历史回归记录
 
 ## 检索前后对比
 
@@ -55,7 +75,7 @@
 
 按默认字号、两行标题、按钮高 46 px 计算。928×665 的按钮顶边约为 `70 + 56 + 2 × 46.4 × 1.18 + 22 = 257.5` px，底边约 304 px。390×665 和 390×844 的顶边约为 `70 + 38 + 2 × 39 × 1.18 + 22 = 222.0` px，底边约 268 px。已校验 DOM 顺序、媒体规则和两行文字可用宽度。
 
-沙箱创建 TCP 套接字时报 `PermissionError: [Errno 1]`。Playwright 默认浏览器未安装，系统 Chromium 初始化所需的套接字操作也被禁止。上述位置是 CSS 推算值。未取得真实浏览器坐标、截图或公网验收结果。jsdom 通过临时文件和 Python 子进程调用真实路由，无需监听端口。
+沙箱创建 TCP 套接字时报 `PermissionError: [Errno 1]`。Playwright 默认浏览器未安装，系统 Chromium 初始化所需的套接字操作也被禁止。上述位置是 CSS 推算值。未取得真实浏览器坐标、截图或公网验收结果。jsdom 使用持久 Python 子进程调用真实路由，无需监听端口。
 
 ## 复跑
 
@@ -67,11 +87,12 @@ node --check demo/static/app.js
 bash -n demo/deploy.sh
 bash -n demo/watchdog.sh
 python3 -B eval/run_eval.py
+python3 -B eval/run_multicourse_eval.py --output demo/data/multicourse_eval_report.json
 python3 -B demo/tests/check_retrieval.py
 python3 -B demo/tests/test_demo.py -v
 node demo/tests/test_ui.cjs
 ```
 
-以上检查通过，Python 四组测试均为 `ok`，页面输出 `PHASE7_DOM_FLOW_OK`。保有阶段 6 部署包时可用 `python3 -B demo/tests/check_retrieval.py --demo <旧版解包目录>` 复核旧结果。
+阶段8上述命令通过，Python 标准库测试 15 项为 `ok`，页面输出 `PHASE8_DOM_FLOW_OK`。保有阶段6部署包时可用 `python3 -B demo/tests/check_retrieval.py --demo <旧版解包目录>` 复核旧结果。
 
-在可启动 Playwright Chromium 的环境运行 `node demo/tests/check_viewports.cjs`。该脚本使用本地首页样例，检查 928×665、390×665、390×844 下按钮完整边界、零滚动位置和问答输入的可访问名称。本轮仅通过该脚本的语法检查。
+在具备 Playwright Chromium 可执行文件的环境运行 `node demo/tests/check_viewports.cjs`。该脚本检查 928×665、390×665、390×844 下按钮完整边界、零滚动位置和问答输入的可访问名称。本轮已尝试运行，但因浏览器二进制缺失而未完成。

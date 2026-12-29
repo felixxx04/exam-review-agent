@@ -2,24 +2,56 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { tmpdir } = require('node:os');
-const { execFileSync } = require('node:child_process');
+const { spawn } = require('node:child_process');
 const { JSDOM } = require('../../frontend/node_modules/jsdom');
 const { computeAccessibleName } = require('../../frontend/node_modules/dom-accessibility-api');
 
 const demo = path.resolve(__dirname, '..');
 const read = (name) => fs.readFileSync(path.join(demo, 'static', name), 'utf8');
-const tmp = fs.mkdtempSync(path.join(tmpdir(), 'demo-test-'));
-const statePath = path.join(tmp, 'state.json');
-function route(url, options) {
-  return JSON.parse(execFileSync('python3', ['-B', '-c', [
-    'import serve, json, sys',
-    'print(json.dumps(serve.handle_api(*json.loads(sys.argv[1]))))',
-  ].join('\n'), JSON.stringify([options.method || 'GET', url, JSON.parse(options.body || '{}')])], {
-    cwd: demo,
-    stdio: ['ignore', 'pipe', 'inherit'],
-    env: { ...process.env, MODELSCOPE_TOKEN: '', DEMO_STATE_FILE: statePath },
-  }));
+const worker = spawn('python3', ['-u', '-B', '-c', [
+  'import serve, json, os, sys',
+  'for line in sys.stdin:',
+  '  method, path, payload = json.loads(line)',
+  '  serve.SESSION_LOCAL.session_id = "ui-test-session"',
+  '  if path == "/api/course/upload":',
+  '    result = serve.accept_uploads("ui-test-session", [(f["name"], f["text"].encode()) for f in payload["__upload"]])',
+  '  else:',
+  '    if path == "/api/diagnostic/generate":',
+  '      os.environ["MODELSCOPE_TOKEN"] = "ui-test-token"',
+  '      chunk = serve.SESSION_CHUNKS["ui-test-session"][0]',
+  '      question = {"question":"Hive 分区字段使用哪个子句？","options":["A. partitioned by","B. order by","C. group by","D. where"],"correct_answer":"A","knowledge_point":"Hive 分区","chunk_id":chunk["chunk_id"],"source":chunk["source"],"slides":chunk["slides"]}',
+  '      serve.model_chat = lambda messages, max_tokens=900: json.dumps({"questions":[question]}, ensure_ascii=False)',
+  '    if path == "/api/ask": os.environ["MODELSCOPE_TOKEN"] = ""',
+  '    result = serve.handle_api(method, path, payload)',
+  '  print(json.dumps(result, ensure_ascii=False), flush=True)',
+].join('\n')], {
+  cwd: demo,
+  stdio: ['pipe', 'pipe', 'inherit'],
+  env: { ...process.env, MODELSCOPE_TOKEN: '', DEMO_ACCESS_CODE: '' },
+});
+let workerBuffer = '';
+const waiting = [];
+worker.stdout.on('data', (chunk) => {
+  workerBuffer += chunk.toString();
+  let newline;
+  while ((newline = workerBuffer.indexOf('\n')) >= 0) {
+    const line = workerBuffer.slice(0, newline);
+    workerBuffer = workerBuffer.slice(newline + 1);
+    waiting.shift()?.(JSON.parse(line));
+  }
+});
+function route(url, options = {}) {
+  return new Promise((resolve) => {
+    waiting.push(resolve);
+    let payload = JSON.parse(typeof options.body === 'string' ? options.body || '{}' : '{}');
+    if (options.body instanceof win.FormData) {
+      payload = { __upload: [...options.body.entries()].filter(([name]) => name === 'files').map(([, file]) => ({
+        name: file.name,
+        text: 'Hive 分区表通过 partitioned by 声明分区字段。',
+      })) };
+    }
+    worker.stdin.write(`${JSON.stringify([options.method || 'GET', url, payload])}\n`);
+  });
 }
 
 let win;
@@ -49,7 +81,7 @@ async function respond(url, fail = false, change = (data) => data) {
   assert.equal(requests.length, 1, url);
   const request = requests.shift();
   assert.equal(request.url, url);
-  const [status, data] = fail ? [503, { error: 'offline' }] : route(url, request.options);
+  const [status, data] = fail ? [503, { error: 'offline' }] : await route(url, request.options);
   request.resolve({ ok: status === 200, json: async () => change(data) });
   await tick();
   assert.equal(select('button:disabled, input:disabled, [aria-busy="true"]'), null);
@@ -87,7 +119,7 @@ async function run() {
   assert.equal(select('#ask-input').labels[0].htmlFor, 'ask-input');
   select('#exam-date').value = '2027-01-18';
   await click('#start-diagnostic', '/api/diagnostic/start', true);
-  assert.equal(JSON.parse(fs.readFileSync(statePath)).exam_date, '2027-01-18');
+  assert.equal((await route('/api/state'))[1].exam_date, '2027-01-18');
   assert.equal(win.getComputedStyle(select('#assistant-panel')).display, 'none');
   select('#diagnostic-form button').click();
   assert.equal(requests.length, 0);
@@ -111,7 +143,8 @@ async function run() {
   assert.equal(select('.mastery-status').textContent, '已掌握');
   await click('#view-report', '/api/report', true);
   assert(select('dialog').open);
-  assert.match(select('#report-content').textContent, /误拒 6 条/);
+  assert.match(select('#report-content').textContent, /双课程无依据正确拒答7\/10/);
+  assert.match(select('#report-content').textContent, /跨课程拒答4\/5/);
   select('#close-report').click();
   assert(!select('dialog').open);
   select('#ask-input').value = '有名管道适合什么关系的进程？';
@@ -156,16 +189,42 @@ async function run() {
     assert.equal(select('#ask-result strong').textContent, notice);
     assert(!select('#ask-result').textContent.includes('未接生成模型'));
   }
+  await route('/api/reset', { method: 'POST', body: '{}' });
+  boot();
+  await respond('/api/state');
+  const uploadInput = select('#course-files-input');
+  Object.defineProperty(uploadInput, 'files', {
+    configurable: true,
+    value: [new win.File(['Hive 分区表通过 partitioned by 声明分区字段。'], 'hive-notes.txt', { type: 'text/plain' })],
+  });
+  select('#upload-form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
+  await respond('/api/course/upload');
+  assert.match(select('.coverage-summary').textContent, /1 个文件 · 1 个块/);
+  assert.match(select('#course-words').textContent, /字/);
+  select('#start-diagnostic').click();
+  await respond('/api/diagnostic/generate');
+  assert.match(select('.generated-questions').textContent, /来源可核验/);
+  assert.match(select('.custom-source').textContent, /hive-notes.txt.*行 1/);
+  select('input[name="answer-CUSTOM-01"][value="A"]').click();
+  select('.custom-submit').click();
+  await respond('/api/diagnostic/custom-answer');
+  assert.match(select('.custom-feedback').textContent, /回答正确/);
+  select('#ask-input').value = 'Hive 分区表怎样声明分区字段？';
+  await click('#ask-form button', '/api/ask');
+  assert.match(select('.ask-citation').textContent, /hive-notes.txt/);
   win.close();
   win = new JSDOM(read('report.html'), { runScripts: 'outside-only' }).window;
-  win.fetch = async () => ({ json: async () => route('/api/report', {})[1] });
+  win.fetch = async () => {
+    const result = await route('/api/report', {});
+    return { json: async () => result[1] };
+  };
   win.eval(select('script').textContent);
-  await tick();
-  assert.match(select('#report-content').textContent, /阶段 2 可答样本误拒 6 条/);
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.match(select('#report-content').textContent, /阶段 8 双课程拒答/);
   assert.match(select('#report-content').textContent, /阶段 7.*误拒 0\/32/);
-  console.log('PHASE7_DOM_FLOW_OK');
+  console.log('PHASE8_DOM_FLOW_OK');
 }
 run().finally(() => {
   win?.close();
-  fs.rmSync(tmp, { recursive: true, force: true });
+  worker.kill();
 });

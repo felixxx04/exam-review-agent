@@ -1,0 +1,1483 @@
+{
+  "date": "2026-12-29",
+  "sample_count": 40,
+  "course_chunks": {
+    "操作系统原理": 15,
+    "数据仓库与建模技术": 25
+  },
+  "answerable_count": 30,
+  "no_evidence_count": 10,
+  "retrieval": {
+    "recall_at_5_hits": 30,
+    "recall_at_5_denominator": 30,
+    "mrr_at_5": 0.788888888888889,
+    "citation_page_hits": 30,
+    "citation_page_denominator": 30
+  },
+  "refusal": {
+    "bm25_threshold": 10.26379384987145,
+    "no_evidence_rejected": 7,
+    "no_evidence_denominator": 10,
+    "answerable_false_refusals": 3,
+    "cross_course_rejected": 4,
+    "cross_course_denominator": 5,
+    "hard_negative_rejected": 3,
+    "hard_negative_denominator": 5
+  },
+  "course_scope": {
+    "unfiltered_global_top1_wrong_course": 4,
+    "unfiltered_global_top1_denominator": 40,
+    "course_filtered_top1_wrong_course": 0,
+    "cross_course_query_global_top5_contains_other_course": 5,
+    "cross_course_query_denominator": 5
+  },
+  "failures": [],
+  "rows": [
+    {
+      "id": "HIVE-01",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 7.709506431264945,
+      "refused": true,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "2-6"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "7-9"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "2-6"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "27-30"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "14-15"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "22-24"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-02",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 17.32233500199759,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "7-9"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "2-6"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "7-9"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "10-12"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "58-64"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "14-15"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-03",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 18.850529790433804,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "10-12"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "10-12"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "7-9"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "2-6"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "35-36"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "30-31"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-04",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 12.828408206680464,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "14-15"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "14-15"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "16-19"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "7-9"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "2-7"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-05",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 20.97192275861502,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "16-19"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "16-19"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "20-21"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "22-24"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "14-15"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-06",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 15.185165926471438,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "20-21"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "20-21"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "16-19"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "22-24"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "14-15"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-07",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 16.50528343352259,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "22-24"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "22-24"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "16-19"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "8-11"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "20-21"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-08",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 22.109948783853106,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "25-29"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "22-24"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "16-19"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "20-21"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "32-34"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-09",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 13.119415472790655,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "30-31"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "30-31"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "32-34"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "35-36"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "7-9"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-10",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "hard",
+      "top1_bm25": 21.00606629517879,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "32-34"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "32-34"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "14-15"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "7-9"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "20-21"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "30-31"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-11",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 18.91018019003692,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "35-36"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "35-36"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "16-19"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "30-31"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "22-24"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-12",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 13.66393525450691,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "12-15"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "2-7"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "16-18"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "23-25"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "27-30"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-13",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 21.04736530119549,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "8-11"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "8-11"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "31-34"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "35-39"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "23-25"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-14",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 22.955953938857252,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "12-15"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "16-18"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "2-7"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "8-11"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-15",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 8.843690824675264,
+      "refused": true,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "19-22"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "23-25"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "58-64"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "2-7"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "35-39"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-16",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 14.891069983304487,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "19-22"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "27-30"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "31-34"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "58-64"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-17",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 35.11511553755881,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "23-25"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "31-34"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "23-25"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "8-11"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "35-39"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-18",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 17.83083253433802,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "35-39"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "8-11"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "23-25"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "35-39"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "31-34"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-19",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 18.392935278771162,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "35-39"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "35-39"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "40-43"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "30-31"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-20",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 18.147105034790467,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "40-43"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "40-43"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "44-47"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "8-11"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "14-15"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-21",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 12.412171940732202,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "40-43"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "44-47"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "40-43"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "16-19"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "32-34"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "22-24"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-22",
+      "course": "数据仓库与建模技术",
+      "type": "multi",
+      "difficulty": "multi",
+      "top1_bm25": 22.700548569042372,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "48-51"
+        ],
+        [
+          "8.2 Hive函数（二）.pptx",
+          "52-57"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "48-51"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "52-57"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "10-12"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "14-15"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-23",
+      "course": "数据仓库与建模技术",
+      "type": "multi",
+      "difficulty": "multi",
+      "top1_bm25": 19.17220872590567,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "52-57"
+        ],
+        [
+          "8.2 Hive函数（二）.pptx",
+          "58-64"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "52-57"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "58-64"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "2-7"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "2-6"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "40-43"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-24",
+      "course": "数据仓库与建模技术",
+      "type": "multi",
+      "difficulty": "multi",
+      "top1_bm25": 12.433504876552806,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "12-15"
+        ],
+        [
+          "8.2 Hive函数（二）.pptx",
+          "16-18"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "8-11"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "16-18"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "2-7"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-25",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 10.68288071213678,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "25-29"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "30-31"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "32-34"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "35-36"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "27-30"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-M01",
+      "course": "数据仓库与建模技术",
+      "type": "multi",
+      "difficulty": "multi",
+      "top1_bm25": 23.724927811525944,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "10-12"
+        ],
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "2-6"
+        ],
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "7-9"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "10-12"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "2-6"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "7-9"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "35-36"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "58-64"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-M02",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 16.110846722710757,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "8-11"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "8-11"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "23-25"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "2-7"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-M03",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 13.380145550318623,
+      "refused": false,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "16-18"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "16-18"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "23-25"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "31-34"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-M04",
+      "course": "数据仓库与建模技术",
+      "type": "multi",
+      "difficulty": "multi",
+      "top1_bm25": 6.122961469424551,
+      "refused": true,
+      "required": [
+        [
+          "8.2 Hive函数（二）.pptx",
+          "48-51"
+        ],
+        [
+          "8.2 Hive函数（二）.pptx",
+          "52-57"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "48-51"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "44-47"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "52-57"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "35-39"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-M05",
+      "course": "数据仓库与建模技术",
+      "type": "grounded",
+      "difficulty": "routine",
+      "top1_bm25": 14.023618547199902,
+      "refused": false,
+      "required": [
+        [
+          "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "32-34"
+        ]
+      ],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "32-34"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "30-31"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "35-36"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "2-6"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-N01",
+      "course": "数据仓库与建模技术",
+      "type": "no_evidence",
+      "difficulty": "hard",
+      "top1_bm25": 8.236796967099833,
+      "refused": true,
+      "required": [],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "35-36"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "35-39"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "2-6"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "30-31"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-N02",
+      "course": "数据仓库与建模技术",
+      "type": "no_evidence",
+      "difficulty": "hard",
+      "top1_bm25": 10.26379284987145,
+      "refused": true,
+      "required": [],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "2-7"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "16-18"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "23-25"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-N03",
+      "course": "数据仓库与建模技术",
+      "type": "no_evidence",
+      "difficulty": "hard",
+      "top1_bm25": 4.746282517858461,
+      "refused": true,
+      "required": [],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "32-34"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "2-6"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "10-12"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "19-22"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "2-7"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-N04",
+      "course": "数据仓库与建模技术",
+      "type": "no_evidence",
+      "difficulty": "hard",
+      "top1_bm25": 15.456255845925352,
+      "refused": false,
+      "required": [],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "27-30"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "31-34"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "12-15"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "2-7"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "HIVE-N05",
+      "course": "数据仓库与建模技术",
+      "type": "no_evidence",
+      "difficulty": "hard",
+      "top1_bm25": 11.308520754382505,
+      "refused": false,
+      "required": [],
+      "top5": [
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "58-64"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "52-57"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "48-51"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "16-19"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "CROSS-01",
+      "course": "数据仓库与建模技术",
+      "type": "no_evidence",
+      "difficulty": "cross-course",
+      "top1_bm25": 1.8273705033487446,
+      "refused": true,
+      "required": [],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "16-19"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "30-31"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "7-9"
+        },
+        {
+          "source": "8.2 Hive函数（二）.pptx",
+          "slides": "31-34"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "10-12"
+        }
+      ],
+      "global_top1_course": "操作系统原理"
+    },
+    {
+      "id": "CROSS-02",
+      "course": "数据仓库与建模技术",
+      "type": "no_evidence",
+      "difficulty": "cross-course",
+      "top1_bm25": 5.451381025820935,
+      "refused": true,
+      "required": [],
+      "top5": [
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "10-12"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "25-29"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "20-21"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "32-34"
+        },
+        {
+          "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+          "slides": "35-36"
+        }
+      ],
+      "global_top1_course": "操作系统原理"
+    },
+    {
+      "id": "CROSS-03",
+      "course": "操作系统原理",
+      "type": "no_evidence",
+      "difficulty": "cross-course",
+      "top1_bm25": 5.500970540776586,
+      "refused": true,
+      "required": [],
+      "top5": [
+        {
+          "source": "4-进程通信与进程同步.pptx",
+          "slides": "17-20"
+        },
+        {
+          "source": "4-进程通信与进程同步.pptx",
+          "slides": "12-15"
+        },
+        {
+          "source": "4-进程通信与进程同步.pptx",
+          "slides": "22-25"
+        },
+        {
+          "source": "5-内存管理.pptx",
+          "slides": "2-6"
+        },
+        {
+          "source": "4-进程通信与进程同步.pptx",
+          "slides": "1-5"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "CROSS-04",
+      "course": "操作系统原理",
+      "type": "no_evidence",
+      "difficulty": "cross-course",
+      "top1_bm25": 1.541775739506334,
+      "refused": true,
+      "required": [],
+      "top5": [
+        {
+          "source": "5-内存管理.pptx",
+          "slides": "7-11"
+        },
+        {
+          "source": "5-内存管理.pptx",
+          "slides": "2-6"
+        }
+      ],
+      "global_top1_course": "数据仓库与建模技术"
+    },
+    {
+      "id": "CROSS-05",
+      "course": "操作系统原理",
+      "type": "no_evidence",
+      "difficulty": "cross-course",
+      "top1_bm25": 15.52382057018292,
+      "refused": false,
+      "required": [],
+      "top5": [
+        {
+          "source": "实验2：进程控制与进程调度.pptx",
+          "slides": "6-9"
+        },
+        {
+          "source": "实验2：进程控制与进程调度.pptx",
+          "slides": "12-14"
+        },
+        {
+          "source": "实验2：进程控制与进程调度.pptx",
+          "slides": "16-16"
+        },
+        {
+          "source": "4-进程通信与进程同步.pptx",
+          "slides": "6-8"
+        },
+        {
+          "source": "实验2：进程控制与进程调度.pptx",
+          "slides": "10-11"
+        }
+      ],
+      "global_top1_course": "操作系统原理"
+    }
+  ],
+  "generation": {
+    "status": "not_measured",
+    "reason": "当前进程未配置 MODELSCOPE_TOKEN。"
+  }
+}

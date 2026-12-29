@@ -1,0 +1,152 @@
+[
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "2-6",
+    "text": "1、Hive的定义、功能、架构。\n2、Hive存储格式：行存储与列存储的定义、应用场景。\n3、Hive表常用的存储格式。\n前期回顾\n01 内部表与外部表\n02 分区\n03 分桶\n目录 Contents\nHive表的定义\nCREATE [EXTERNAL] TABLE [IF NOT EXISTS] table_name\n[(col_name data_type [COMMENT col_comment], ...)]\n[COMMENT table_comment]\n[PARTITIONED BY (col_name data_type [COMMENT col_comment], ...)]\n[CLUSTERED BY (col_name, col_name, ...)\n[SORTED BY (col_name [ASC|DESC], ...)] INTO num_buckets BUCKETS]\n[ROW FORMAT row_format]\n[STORED AS file_format]\n[LOCATION hdfs_path]\nHive内部表（Internal Table）\n内部表是Hive管理的表，也叫托管表（MANAGED_TABLE）。\n默认情况下，创建的表就是内部表。\n特点：当删除内部表时，内部表的元数据和数据文件会被一起删除。"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "7-9",
+    "text": "Hive内部表（Internal Table）\n--新建地区表，并导入数据\ncreate table ods_db_regions_f_d(\ncity string,\nprovince string,\ncountry string,\nregion string\n)ROW FORMAT DELIMITED FIELDS TERMINATED BY '\\t';\nload data local inpath \"/opt/module/data/regions.txt\" into\ntable ods_db_regions_f_d;\n--查询表的类型：Table Type\ndesc formatted ods_db_regions_f_d;\nHive外部表（External Table）\n外部表，是通过External关键字创建的表。\n特点：当删除外部表时，不会删除表的数据文件，只删除对应表的元数据信息。\nHive外部表（External Table）\n--新建产品表，并导入数据\ncreate EXTERNAL table ods_db_products_f_d(\nproduct_id string,\ncategory string,\nsubcategory string,\nproduct_name string\n)ROW FORMAT DELIMITED FIELDS TERMINATED BY '\\t';\nload data local inpath \"/opt/module/data/products.txt\" into table ods_db_products_f_d;\n--查询表的类型：Table Type\ndesc formatted ods_db_regions_f_d;"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "10-12",
+    "text": "外部表转为内部表\n修改外部表ods_db_products_f_d为内部表\nalter table ods_db_products_f_d set tblproperties('EXTERNAL' = 'FALSE');\n查询表的类型\ndesc formatted ods_db_products_f_d;\nTable Type: MANAGED_TABLE\n注意：('EXTERNAL' = 'TRUE') 和 ('EXTERNAL' = 'FALSE') 为固定写法，区分大小写！\n内部表转为外部表\n修改内部表ods_db_products_f_d为外部表\nalter table ods_db_products_f_d set tblproperties('EXTERNAL' = 'TRUE’)\n查询表的类型\ndesc formatted student;\nTable Type: EXTERNAL_TABLE\n内部表和外部表的应用场景\n当需要通过Hive完全管理控制表时，就使用内部表。比如，在做统计分析时用到的中间表，结果表可以用内部表，因为这些数据不需要共享。\n查询表的类型当数据比较重要，防止误删，请使用外部表，因为即使删除表，文件也不会被删除。例如，每天对收集的数据，做大量的统计分析，数据源可使用外部表进行存储，方便数据的共享。"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "14-15",
+    "text": "分区的产生背景\n现在有3个数据文件，分别保存了3种产品的相关信息。\n--新建产品表，并导入数据\ncreate table ods_db_products_f_d(\nproduct_id string,\ncategory string,\nsubcategory string,\nproduct_name string\n)ROW FORMAT DELIMITED FIELDS TERMINATED BY '\\t';\nload data local inpath \"/opt/module/data/product_jishu.txt\" into table ods_db_products_f_d;\nload data local inpath \"/opt/module/data/product_jiaju.txt\" into table ods_db_products_f_d;\nload data local inpath \"/opt/module/data/product_bangong.txt\" into table ods_db_products_f_d;\n分区的产生背景\n业务需求：要求查询产品类型是技术的复印机个数：\nselect count(*) from ods_db_products_f_d where category = '技术' and subcategory = '复印机';"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "16-19",
+    "text": "分区的产生背景\n业务需求：要求查询产品类型是技术的复印机个数：\nselect count(*) from ods_db_products_f_d where category = '技术' and subcategory = '复印机';\n1、where条件逻辑：进行全表扫描，过滤对应结果，如果表数据特别多，扫描效率很差；\n2、只通过扫描product_jishu.txt文件就可以，那么怎么优化提升查询效率？\n结论：扫描指定的文件，避免全表扫描。\n分区的概念\n分区：面对数据量大，文件个数多，为了对表进行合理的管理以及提高查询效率，Hive根据指定字段将表进行“分区”。\n分区字段，可以是日期、地区、类别等具有标识意义的字段。\n分区的概念\n分区是将列值作为目录来存放数据，就是一个分区。这样查询时使用分区列进行过滤，只需根据列值直接扫描对应目录下的数据，不扫描其他不关心的分区，快速定位，提高查询效率。\n分区类型\nHive中支持两种类型的分区：静态分区SP（static partition）、动态分区DP（dynamic partition）。\n静态分区与动态分区的主要区别在于：静态分区需要进行手动指定，而动态分区是通过数据来进行判断。进一步讲，静态分区的列是在编译时期，通过用户传递来决定的；动态分区只有在SQL执行时才能决定。"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "20-21",
+    "text": "静态分区\n静态分区是指在插入或者导入的时候需要指定具体的分区。创建时，需在PARTITIONED BY后面跟上分区字段，分区类型。例如：\ncreate table ods_db_products_f_d_part(\nproduct_id string,\ncategory string,\nsubcategory string,\nproduct_name string\n)\nPARTITIONED BY(class  string)\nROW FORMAT DELIMITED FIELDS TERMINATED BY '\\t';\n注意：分区字段不能和建表语句内字段重复！\n静态分区\n静态分区是指在插入或者导入数据的时候，需要指定具体的分区。\nload data local inpath \"/opt/module/data/product_jishu.txt\" into table ods_db_products_f_d_part partition(class='jishu');\nload data local inpath \"/opt/module/data/product_jiaju.txt\" into table ods_db_products_f_d_part partition(class='jiaju');\nload data local inpath \"/opt/module/data/product_bangong.txt\" into table ods_db_products_f_d_part partition(class='bangong');"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "22-24",
+    "text": "静态分区\n上边是一级分区，当然也可以创建多级分区。例如：\nCREATE TABLE  p_table(\nid int,\nname string\n)\nPARTITIONED BY(date_day string, company string, emp_no string)\n;\n数据插入\n静态分区插入数据\ninsert overwrite table p_table partition(date_day='2024-09-25')\nvalues(1, 'lucy');\n插入新的数据，追加的形式：\ninsert into table p_table partition(date_day='2024-09-25')\nvalues(2,'tom');\n查看分区、删除分区\n查看所有分区：\nshow partitions p_table;\n查看某个分区：\nshow partitions p_table partition(date_day='2024-09-25');\n删除某个分区：\nalter table p_table drop partition(date_day='2024-09-25');\n删除范围内的分区：\nalter table p_table drop partition(date_day>='2024-09-14');"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "25-29",
+    "text": "动态分区\n创建方式与静态分区表完全一样，一张表可同时被静态和动态分区键分区，只是动态分区键需要放在静态分区建的后面（因为HDFS上的动态分区目录下不能包含静态分区的子目录）。\ncreate table ods_db_products_f_d_dyn(\nproduct_id string,\ncategory string,\nsubcategory string,\nproduct_name string\n)\nPARTITIONED BY(class  string)\nROW FORMAT DELIMITED FIELDS TERMINATED BY '\\t';\n动态分区插入数据\n插入数据时，需要开启动态数据支持：\nset hive.exec.dynamic.partition=true;\nset hive.exec.dynamic.partition.mode=nostrict;\n插入数据：\ninsert into table ods_db_products_f_d_dyn partition(class)\nselect  t.*, t.category from ods_db_products_f_d t;\n分区并没有写死，而是根据查询到的结果动态创建分区。\n分区表总结\n1、分区表是一种表的优化手段，不是建表必须要执行的；\n2、分区字段不能是表中已经存在的字段；\n3、静态分区：分区字段的值需要手动执行；\n动态分区：分区字段是根据查询结果自动推断；\n4、Hive支持多重分区，根据业务判断是否继续分区；\n分桶概念及优点\n分桶规则：\n对分桶字段值进行哈希，哈希值除以桶的个数求余，余数决定了该条记录在哪个桶中，也就是余数相同的在一个桶中。\n优点：\n提高join查询效率\n提高抽样效率"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "30-31",
+    "text": "分桶表创建\nCREATE [EXTERNAL] TABLE [IF NOT EXISTS] table_name\n[(col_name data_type [COMMENT col_comment], ...)]\n[COMMENT table_comment]\n[PARTITIONED BY (col_name data_type [COMMENT col_comment], ...)]\n[CLUSTERED BY (col_name, col_name, ...)\n[SORTED BY (col_name [ASC|DESC], ...)] INTO num_buckets BUCKETS]\n[ROW FORMAT row_format]\n[STORED AS file_format]\n[LOCATION hdfs_path]\n建表\n通过 clustered by(字段名) into bucket_num buckets 分桶，意思是根据字段名分成bucket_num个桶。\ncreate table test_bucket(\nid int comment 'ID',\nname string comment '名字'\n)\ncomment '测试分桶'\nclustered by(id) into 4 buckets\nROW FORMAT DELIMITED FIELDS TERMINATED BY  ',';"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "32-34",
+    "text": "插入数据\n注意：直接load data不会有分桶的效果，这样和不分桶一样，在HDFS上只有一个文件。\nload data local inpath '/root/dkl/data/buckt_data.txt' into table test_bucket;\n需要借助中间表：\ncreate table test(\nid int comment 'ID',\nname string comment '名字'\n)\ncomment '测试分桶中间表'\nROW FORMAT DELIMITED FIELDS TERMINATED BY ',';\n插入数据\n先将数据load到中间表\nload data local inpath '/root/dkl/data/buckt_data.txt' into table test;\n然后通过下面的语句，将中间表的数据插入到分桶表中，这样会产生四个文件。\ninsert into test_bucket select * from test;\nHDFS：桶是以文件的形式存在的，而不是像分区那样以文件夹的形式存在。\n桶排序\n上一个步骤中创建的表每个桶内的数据是没有排序的，如果希望数据有序入桶，比如：按照ID排序。需要重新创建表结构，如下所示：\ncreate table test_bucket_sorted(\nid int comment 'ID',\nname string comment '名字'\n)\ncomment '测试分桶'\nclustered by(id) sorted by(id) into 4 buckets\nROW FORMAT DELIMITED FIELDS TERMINATED BY ',’;\n好处：因为每个桶内的数据是排序的，这样每个桶进行连接时就变成了高效的归并排序。"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "6.数据仓库与建模技术(Hive数据定义) .pptx",
+    "slides": "35-36",
+    "text": "使用场景\n假设表A和表B进行join，join的字段为id\n条件：\n1、两个表为大表\n2、两个表都为分桶表\n3、A表的桶数是B表桶数的倍数或因子\n这样join查询时候，表A的每个桶就可以和表B对应的桶直接join，而不用全表join，提高查询效率。\n总结\n本节课，我们重点学习了内部表和外部表、分区与分桶的基本操作，包括：分区表建表语句、分桶建表语句，以及使用分区、分桶的实际场景的介绍。分区与分桶操作作为数仓中常见操作，同时也是面试过程中必考内容，希望各位同学需要勤加练习。"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "2-7",
+    "text": "前期回顾\n1、内置函数从功能上分类主要包含哪几种函数？分别举几个例子。\n2、内置函数从参数和返回值上分类分为哪几种？\n3、对于函数学习，我们应该注重哪些方面？\n01 窗口函数\n02 排序函数\n03 其他常用函数\n04 自定义函数\n目录 Contents\n窗口函数概述\nHive聚合函数将多行数据按照规则聚合为一行，一般来讲，聚合后的行数是要少于聚合前的行数的。但是有时需要既显示聚合前的数据，又要显示聚合后的数据，这时便引入了窗口函数。\n窗口函数Over()用于计算基于组的某种聚合值。它和聚合函数的不同之处在于，对于每个组返回多行，而聚合函数对于每个组只返回一行。窗口函数Over()和聚合函数一起使用，并且放在聚合函数的后面。\n窗口函数Over()指定数据窗口大小，这个数据窗口大小会随着行的变化而变化。\n窗口函数概述\n可以把“窗口”（windows）这个理解一个集合，一个窗口就是一个集合，在统计分析中有需要不同的「窗口」。\n比如一个部门分成不同组，在统计时会按组进行平均、排名等操作。或者，在一些像时间这种有顺序的数据，我们可能5天分一组、一月分一组再进行排序、求中位数等计算。\n基本语法\n窗口函数（Windowing functions）基本语法：\nxxx() over(PARTITION by yyy ORDER by zzz)\n其中：\nxxx 为函数名\nOVER() 括号中的内容这窗口内容\nPARTITION by 后的yyy为分组字段，划分的范围被称为窗口\nORDER by 后的zzz为排序字段，决定着窗口范围内数据的排序方式"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "8-11",
+    "text": "基础用法\n电商订单表 (ecommerce_orders)：\n订单 id，下单日期，订单状态，总金额，支付渠道。\nselect order_id, order_date, status, total_amount, payment_method\nfrom ecommerce_orders;\n基础用法\n如果 over 不提供分组方法，则将所有数据分为一组，如下取所有数据的求和：\nselect order_id, order_date, total_amount, payment_method,\nsum(total_amount) over()\nfrom ecommerce_orders；\n以上将所有的订单金额进行了求和计算，然后显示在每行数据后边。\npartition by 子句\n如果我们按支付渠道对订单金额求和呢？这就要使用 partition by 语句，partition by 的作用和 group by 是类似，用于分组，在 over() 中使用：\nselect order_id, order_date, total_amount, payment_method,\nsum(total_amount) over(partition by payment_method)\nfrom ecommerce_orders;\norder by 子句\n在每个窗口（分组）内，如果按每个订单的下单日期排序，需要使用 order by 子句，执行结果发现内部使用累计求和的逻辑：\nselect order_id, order_date, total_amount, payment_method,\nsum(total_amount) over(partition by payment_method order by order_date)\nfrom ecommerce_orders;"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "12-15",
+    "text": "与group by区别\n结果数据形式\n窗口函数可以在保留原表中的全部数据\ngroup by 只能保留与分组字段聚合的结果\n排序范围不同\n窗口函数中的 order by 只是决定着窗口里的数据的排序方式\n普通的 order by 决定查询出的数据以什么样的方式整体排序\nSQL 顺序\ngroup by 先进行计算\n窗口函数在 分组 后进行计算\n窗口函数\n窗口函数（Windowing functions）基本语法：\nxxx() over(PARTITION by yyy ORDER by zzz)\n分组内聚合是累计聚合，默认是：从第一行聚合到当前行！\n当然，我们可以通过窗口表达式rows between，控制行范围。比如：从前一行到当前行。\ncurrent row\t当前行\nn preceding \t往前移动n行数据\nn following \t往后移动n行数据\nunbounded preceding \t从前面的起点\nunbounded following \t\t到后面的终点\n窗口函数的使用\n订单表中新增两条订单信息：\ninsert into table ecommerce_orders values\n(8, '2024-10-16', '已发货',  450.00, '微信支付'),\n(9, '2024-10-17', '已发货',  450.00, '微信支付');\nselect * from ecommerce_orders;\n窗口函数的使用\nselect order_id, order_date, total_amount, payment_method,\nsum(total_amount) over(partition by payment_method order by order_date)\nfrom ecommerce_orders;\n从第一行聚合到当前行！"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "16-18",
+    "text": "窗口函数的使用\nselect order_id, order_date, total_amount, payment_method,\nsum(total_amount) over(partition by payment_method order by order_date rows between unbounded preceding and current row)\nfrom ecommerce_orders;\n从第一行聚合到当前行！\n窗口函数的使用\nselect order_id, order_date, total_amount, payment_method,\nsum(total_amount) over(partition by payment_method order by order_date rows between 2 preceding and current row)\nfrom ecommerce_orders;\n从前边2行聚合到当前行！\n窗口函数的使用\nselect order_id, order_date, total_amount, payment_method,\nsum(total_amount) over(partition by payment_method order by order_date rows between 1 preceding and 1 following)\nfrom ecommerce_orders;\n从前边1行聚合到后边1行！"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "19-22",
+    "text": "窗口函数的使用\nselect order_id, order_date, total_amount, payment_method,\nsum(total_amount) over(partition by payment_method order by order_date rows between unbounded preceding and unbounded following)\nfrom ecommerce_orders;\n从第1行聚合到最后1行！\n窗口函数\n窗口函数（Windowing functions）基本语法：\nxxx() over(PARTITION by yyy ORDER by zzz)\n其中：xxx 为函数名。\nxxx有以下几种分类：\n1、聚合函数：如sum、avg、min、max等\n2、排序函数：如row_number、rank、dense_rank等\n3、分析函数：如lag、lead、first_value、last_value等\n窗口函数的使用\n怎么获取订单表中，每种支付渠道内的订单中下单日期的前一天 ？\nselect * from ecommerce_orders;\n窗口函数--分析函数\n窗口函数：xxx() over(PARTITION by yyy ORDER by zzz)\n窗口分析函数：\nlag(col, n, default) 用于统计窗口内往上移动第n行数据。第一个参数是字段名，第二个参数为往上第n行，第三个参数为默认值（当往上第n行为null时，取默认值，如不指定，则为null）。\nlead(col, n, default) 用于统计窗口内往下移动第n行数据\nfirst_value(col) 用于统计窗口内截止到当前行的第1行数据\nlast_value(col) 用于统计窗口内截止到当前行的最后1行数据"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "23-25",
+    "text": "窗口函数--分析函数\n获取每种支付渠道，下单日期的前一次和后一次下单日期：\nselect order_id, order_date, total_amount, payment_method,\nlag(order_date, 1, '2024-10-01') over(partition by payment_method order by order_date) lag_rn,\nlead(order_date, 1, '2024-10-31') over(partition by payment_method order by order_date) lead_rn\nfrom ecommerce_orders;\n窗口函数--分析函数\n获取每种支付渠道，最早一次下单日期：\nselect order_id, order_date, total_amount, payment_method,\nfirst_value(order_date) over(partition by payment_method order by order_date) f_rn\nfrom ecommerce_orders;\n窗口函数--分析函数\nselect order_id, order_date, total_amount, payment_method,\nlast_value(order_date) over(partition by payment_method order by order_date) f_rn\nfrom ecommerce_orders;\n注意：截止到当前行的最后一个数据。"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "27-30",
+    "text": "排序函数\nHive常用的排序函数包括Rank()、Dense_Rank()和Row_Number()。排序函数与上节介绍的窗口函数一起使用，并放在窗口函数的前面，生成一定的排序结果。\n1、函数Rank()排序相同时会重复，总数不会变。也就是说，Rank()函数是进行跳跃排序的，Rank()函数生成的序号有可能不连续。例如，有两个第二名时接下来就是第四名。\n排序函数\n2、函数Dense_Rank()排序相同时会重复，总数会减少。也就是说，Dense_Rank()函数是进行连续排序的，即生成的序号是连续的。例如，有两个第二名时仍然跟着第三名。\n函数Rank()和函数Dense_Rank()的区别在于排名相等时会不会留下空位。\n3、函数Row_Number()先使用函数Over()中的排序语句对记录进行排序，从1开始，按照顺序，生成分组内记录的序列。函数Row_Number()的值不会重复，当排序的值相同时，按照表中记录的顺序进行排序。\n排序函数\nrank() OVER([partition_by_clause] order_by_clause);\ndense_rank() OVER([partition_by_clause] order_by_clause)\nrow_number() OVER([partition_by_clause] order_by_clause);\n关于排序后的序号显示：\nrank()：间断，相同值同序号，如 1、1、3、4、5\ndense_rank()：不间断，相同值同序号，如 1、1、2、3、3\nrow_number()：不间断，序号不重复，如 1、2、3、4、5\n案例 排序函数应用\n订单表\nselect * from ecommerce_orders;"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "31-34",
+    "text": "案例 排序函数应用\n按照支付渠道分组，通过下单时间排序\nselect order_id, order_date, total_amount, payment_method,\nrank() over(partition by payment_method order by order_date) rk,\ndense_rank() over(partition by payment_method order by order_date) dr,\nrow_number() over(partition by payment_method order by order_date) rn\nfrom ecommerce_orders;\n案例 排序函数应用\n找到最近一次使用各支付渠道付款的订单信息，不考虑重复：\nselect order_id, order_date, total_amount, payment_method,\nrow_number() over(partition by payment_method order by order_date desc) rn\nfrom ecommerce_orders;\n案例 排序函数应用\n找到最近一次使用各支付渠道付款的订单信息，不考虑重复：\nselect * from(\nselect order_id, order_date, total_amount, payment_method,\nrow_number() over(partition by payment_method order by order_date desc) rn\nfrom ecommerce_orders\n)t where t.rn = 1;"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "35-39",
+    "text": "窗口排序函数ntile\n把有序的数据集合平均分配到指定的数据的n个切片分组中，将切片号分配给每一行。如果不能平均分配，则优先分配较小编号的切片，并且各个切片中能放的行数最多相差1。\n然后跟进切片号，选取前或后n分之几的数据。n必须是int类型。例如：想获取各支付渠道付款的50%的订单信息\nntile(2) over(partition by payment_method order by order_date desc)\n窗口排序函数ntile\n例如：想获取各支付渠道付款的50%的订单信息\nselect order_id, order_date, total_amount, payment_method,\nntile(2) over(partition by payment_method order by order_date desc) rn\nfrom ecommerce_orders;\n空字段赋值函数\nNVL函数给字段值为Null的数据赋值，它的语法格式为：\nNVL(string, replace_with)\n其功能是：如果string为Null，则NVL()函数返回replace_with的值，否则返回string的值；如果两个参数都为Null，则返回Null。\n案例 NVL()函数的应用\n1．需求\n学生表emp中的scholarship字段值为Null时，用不同数据替代。\n2．数据准备\n采用之前使用的学生表emp。\n3．Hive实例操作\n（1）如果emp表的scholarship字段值为Null，则用0替代\nselect empno, bday, score, nvl(scholarship, 0) as c_nvl from emp;"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "40-43",
+    "text": "案例 NVL()函数的应用\nempno \t               bday\tscore\t\tc_nvl\n18999065\t1998-12-10\t 98.0\t\t2000.0\n18007066\t1999-11-17 \t 51.0\t\t0.0\n18999141\t2000-02-04\t 59.0\t\t0.0\n18008158\t1999-07-01\t 89.0\t\t0.0\n18999063\t1999-07-20\t 86.0\t\t1000.0\n18008009\t1998-01-24\t 97.0\t\t2000.0\n18008026\t2000-01-29\t 79.0\t\t0.0\n18008027\t1999-06-24\t 96.0\t\t1500.0\n18009183\t1998-01-18\t 87.0\t\t1000.0\n列转行函数\nHive中的表分析函数接受零个或多个输入，然后产生多列或多行输出，Explode()函数就是表分析函数。\nExplode()函数以复杂数据类型Array或Map为输入，对数组中的数据进行拆分，返回多行结果，一行一个数组元素值。Explode()函数只是生成了一种数据的展示方式，而无法在表中产生一个其他的列，因此还需要使用LATERAL VIEW来进行处理。\n列转行函数\nExplode()函数可以单独使用：\nselect explode(array('数码','食品','服饰','办公','图书');\n列转行函数\nExplode()函数的语法格式：\nLATERAL VIEW EXPLODE(col)  subView  AS  sub\n在这里LATERAL VIEW是将Explode的结果转换成一个视图subView，在视图中的单列列名定义为sub，然后在查询时引用这个列名就能够查到。"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "44-47",
+    "text": "案例 列转行函数应用\n1．数据准备\nmovie表中数据如下：\nmovie表中数据\nmovie\ncategory\n疑犯追踪\n悬疑，动作，科幻，剧情\nLie to me\n悬疑，警匪，动作，心理，剧情\n特种部队\n战争，动作，灾难\n案例 列转行函数应用\n2．需求\n将上表电影分类字段category中的数组数据展开一列，结果如下：\n疑犯追踪\t\t悬疑\n疑犯追踪\t\t动作\n疑犯追踪\t\t科幻\n疑犯追踪\t\t剧情\nLie to me\t\t悬疑\nLie to me\t\t警匪\nLie to me\t\t动作\nLie to me\t\t心理\nLie to me\t\t剧情\n特种部队\t\t战争\n特种部队\t\t动作\n特种部队\t\t灾难\n案例 列转行函数应用\n（2）创建Hive表movie，并导入数据\ncreate table movie(\nmovie string,\ncategory array<string>)\nrow format delimited fields terminated by \"\\t\"\ncollection items terminated by \",\";\ninsert into movie values('疑犯追踪',array('悬疑,动作,科幻,剧情')),\n('Lie to me',array('悬疑,警匪,动作,心理,剧情')),\n('特种部队',array('战争,动作,灾难'));\n案例 列转行函数应用\n（3）按需求查询数据\nselect  movie, category_name from  movie  lateral  view explode(category) subView as category_name;"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "48-51",
+    "text": "案例 列转行函数统计单词出现次数\n1．数据准备\n文件hive-wc.txt中的数据如下：\nhello,hadoop,hdfs,yarn\nhello,mapreduce,hive\nhello,hadoop,hive\nhello,java\n案例 列转行函数统计单词出现次数\n2．需求\n统计文件hive-wc.txt中英文单词出现的次数，结果如下：\nhadoop\t\t2\nhdfs\t\t1\nhello\t\t4\nhive\t\t2\njava\t\t1\nmapreduce\t\t1\nyarn\t\t1\n案例 列转行函数统计单词出现次数\n3．Hive实例操作\n（1）创建本地文件hive-wc.txt，导入数据\nvim hive-wc.txt\n（2）创建Hive表并导入数据\ncreate table hive_wc(sentence string)\nrow format delimited fields terminated by \"\\t\";\nload data local inpath \"/opt/datas/hive-wc.txt\" into table hive_wc;\n案例 列转行函数统计单词出现次数\n（3）按“,”分隔字符串得到数据\nselect split(sentence,',') from hive_wc;\nOK\nc0\n[\"hello\",\"hadoop\",\"hdfs\",\"yarn\"]\n[\"hello\",\"mapreduce\",\"hive\"]\n[\"hello\",\"hadoop\",\"hive\"]\n[\"hello\",\"java\"]"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "52-57",
+    "text": "案例 列转行函数统计单词出现次数\n（4）使用Explode()函数列转行\nselect explode(split(sentence,',')) from hive_wc;\nhello\nhadoop\nhdfs\nyarn\nhello\nmapreduce\nhive\nhello\nhadoop\nhive\nhello\njava\n案例 列转行函数统计单词出现次数\n（5）统计单词出现次数\nselect word,count(1)\nfrom (\nselect explode(split(sentence,',')) as word\nfrom hive_wc\n) t\ngroup by word;\n案例 列转行函数统计单词出现次数\nhadoop\t\t2\nhdfs\t   \t1\nhello\t\t4\nhive\t\t2\njava\t    \t1\nmapreduce\t1\nyarn\t    \t1\n自定义函数分类\nHive自带了很多内置函数。当Hive提供的内置函数无法满足业务处理需求时，就可以考虑用户自己定义函数。\nHive中的自定义函数，大致可以分为三种：\nUDF(User-Defined-Function)，一进一出，即最基本的自定义函数，类似to_char, to_date等\nUDAF（User- Defined Aggregation Funcation），多进一出，聚合函数，类似在 group by 之后使用的 sum, avg 等\nUDTF(User-Defined Table-Generating Functions)，一进多出，生成函数，有点像stream 里面的 flatMap\n自定义函数创建步骤\n编写自定义函数\n编译部署\n在hive中注册自定义函数\n使用自定义函数\n销毁自定义函数"
+  },
+  {
+    "course": "数据仓库与建模技术",
+    "source": "8.2 Hive函数（二）.pptx",
+    "slides": "58-64",
+    "text": "UDF函数\n创建一个Maven工程，导入依赖\n继承 org.apache.hadoop.hive.ql.exec.UDF\n重写evaluate() 。Hive会检查UDF，看能否找到和函数调用相匹配的evaluate()方法\n程序打成jar包，并将jar包添加到hive的classpath\n创建自定义函数：create temporary function 函数名 as ‘UDF类全路径’\n使用自定义函数\n删除自定义函数\nUDF函数实例\n2. 创建一个java类Hive_UDF 继承 org.apache.hadoop.hive.ql.exec.UDF\nUDF函数实例\n3. 程序打成jar包，并将jar包添加到hive的classpath\n4. 创建自定义函数：create temporary function 函数名 as ‘UDF类全路径’\n5. 使用自定义函数查询学生表数据：\nUDTF函数\n继承 org.apache.hadoop.hive.ql.udf.generic.GenericUDTF\n实现initlizer（）、getdisplay（）、evaluate()\nUDAF函数\n实现org.apache.hadoop.hive.ql.udf.generic.GenericUDAFResolver2    UDAF入口类 ，负责参数校验，决定UDAF核心逻辑实现类\n实现org.apache.hadoop.hive.ql.udf.generic.GenericUDAFEvaluator    UDAF核心逻辑实现类，负责数据聚合\n总结\n本节课，我们重点学习了Hive 窗口函数、排序函数及自定义函数的实现。这部分内容作为数仓开发中的高阶应用，综合性较强。另外，需要同学能够有效区别不同函数的使用场景。"
+  }
+]
