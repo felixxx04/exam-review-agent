@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 
 @dataclass
@@ -54,6 +54,19 @@ class QuizSubmitRequest(BaseModel):
     explanation: str = ""
     source_chunk_ids: list[str] = Field(default_factory=list)
     source_material: str | None = None
+
+
+class DiagnosticQuizRequest(BaseModel):
+    """Generate one evidence-backed diagnostic item for each requested point."""
+
+    knowledge_points: list[
+        Annotated[
+            str,
+            StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
+        ]
+    ] = Field(min_length=1, max_length=40)
+    course_id: int | None = None
+    material_scope: list[str] | None = None
 
 
 def to_quiz_payload(response: QuizResponse, difficulty: float = 0.5) -> dict[str, Any]:

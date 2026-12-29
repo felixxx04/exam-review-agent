@@ -34,6 +34,7 @@ class QuizAgent:
         adaptive: bool = False,
         course_id: int | None = None,
         db_session=None,
+        require_confident_evidence: bool = False,
     ) -> QuizResponse:
         """Generate a quiz by retrieving content and creating questions.
 
@@ -59,7 +60,7 @@ class QuizAgent:
             material_scope=material_scope,
             course_id=course_id,
         )
-        if not chunks and material_scope:
+        if not chunks and material_scope and not require_confident_evidence:
             chunks = await self.retrieval.search(
                 user_id=user_id,
                 query=topic,

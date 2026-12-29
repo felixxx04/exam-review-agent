@@ -84,6 +84,25 @@ class TestTrackerScoring:
         assert call_args["correction_note"] == ""
         assert call_args["mastered_at"] is None
         assert call_args["last_wrong_at"]
+        assert call_args["persisted_question_id"] is None
+
+    @pytest.mark.asyncio
+    async def test_persisted_question_reference_is_only_set_when_explicitly_provided(self):
+        repository = AsyncMock()
+        repository.create.return_value = {"id": "mistake-public-id"}
+        tracker = TrackerAgent(mistake_repository=repository, llm_service=AsyncMock())
+
+        result = await tracker.score_answer(
+            user_id="u1",
+            question_id="42",
+            correct_answer="B",
+            student_answer="A",
+            question_type="multiple_choice",
+            persisted_question_id=42,
+        )
+
+        assert result.mistake_id == "mistake-public-id"
+        assert repository.create.call_args.args[0]["persisted_question_id"] == 42
 
     @pytest.mark.asyncio
     async def test_correct_mc_does_not_record_mistake(self):
@@ -261,6 +280,36 @@ class TestTrackerWeakConcepts:
         results = await tracker.get_weak_concepts(user_id="u1")
 
         assert results == []
+
+    @pytest.mark.asyncio
+    async def test_mastered_mistakes_no_longer_appear_as_weak_points(self):
+        repository = AsyncMock()
+        repository.list_for_user = AsyncMock(
+            return_value=[
+                {
+                    "concept": "fork 返回值",
+                    "topic": "进程控制",
+                    "status": "mastered",
+                },
+                {
+                    "concept": "fork 返回值",
+                    "topic": "进程控制",
+                    "status": "unreviewed",
+                },
+            ]
+        )
+        tracker = TrackerAgent(mistake_repository=repository, llm_service=AsyncMock())
+
+        results = await tracker.get_weak_concepts("u1")
+
+        assert results == [
+            {
+                "concept": "fork 返回值",
+                "topic": "进程控制",
+                "accuracy": 0.0,
+                "attempt_count": 1,
+            }
+        ]
 
     @pytest.mark.asyncio
     async def test_get_weak_concepts_uses_question_text_when_concept_is_prompt(self):

@@ -47,7 +47,8 @@ class QuizGenerator:
     def _build_prompt(self, chunks: list, difficulty: float, count: int) -> str:
         chunk_texts = []
         for i, chunk in enumerate(chunks):
-            chunk_texts.append(f"[{i}] {chunk.text}")
+            chunk_id = self._chunk_id(chunk, i)
+            chunk_texts.append(f"[{chunk_id}] {chunk.text}")
 
         material = "\n\n".join(chunk_texts)
 
@@ -62,7 +63,7 @@ class QuizGenerator:
             f"要求:\n"
             f"1. 每道题必须有4个选项(A/B/C/D)\n"
             f"2. 错误选项(discractors)必须看起来合理(同领域、相近概念)\n"
-            f"3. 每道题必须标注source_chunk_ids(引用来源chunk的id列表)\n"
+            f"3. 每道题必须标注source_chunk_ids，只能填写参考资料方括号中的真实ID\n"
             f"4. 每道题必须提供explanation解释正确答案\n"
             f"5. 返回严格的JSON数组格式\n\n"
             f"参考资料:\n{material}\n\n"
@@ -84,15 +85,36 @@ class QuizGenerator:
         except json.JSONDecodeError:
             return []
 
+        allowed_ids = {self._chunk_id(chunk, index) for index, chunk in enumerate(chunks)}
         questions = []
         for item in data:
+            if not isinstance(item, dict) or not item.get("question") or not item.get("correct"):
+                continue
+            raw_source_ids = item.get("source_chunk_ids", [])
+            if not isinstance(raw_source_ids, list):
+                raw_source_ids = []
+            source_chunk_ids = [
+                str(chunk_id)
+                for chunk_id in raw_source_ids
+                if str(chunk_id) in allowed_ids
+            ]
             questions.append(
                 Question(
                     question=item["question"],
                     options=item.get("options", []),
                     correct=item["correct"],
                     explanation=item.get("explanation", ""),
-                    source_chunk_ids=item.get("source_chunk_ids", []),
+                    source_chunk_ids=source_chunk_ids,
                 )
             )
         return questions
+
+    @staticmethod
+    def _chunk_id(chunk: object, index: int) -> str:
+        """Read the stable ID exposed by retrieval, with legacy test fallback."""
+        value = getattr(chunk, "chunk_id", None) or getattr(chunk, "id", None)
+        if not value:
+            metadata = getattr(chunk, "metadata", None) or {}
+            if isinstance(metadata, dict):
+                value = metadata.get("chunk_id")
+        return str(value or f"chunk-{index}")

@@ -116,7 +116,7 @@ class TestReviewEndpoints:
         assert data["concept"] == "极限"
 
     @pytest.mark.asyncio
-    async def test_update_mistake_correction_and_mastery(
+    async def test_manual_mastery_is_rejected_until_retest_passes(
         self, client_with_db, mistake_repository
     ):
         await mistake_repository.create(
@@ -144,11 +144,23 @@ class TestReviewEndpoints:
             },
         )
 
+        assert response.status_code == 409
+        stored = await mistake_repository.get("1", "q-update")
+        assert stored is not None
+        assert stored["status"] == "unreviewed"
+
+        response = await client_with_db.patch(
+            "/api/review/mistakes/q-update",
+            json={
+                "correction_note": "我把定义和计算公式混淆了。",
+                "status": "corrected",
+            },
+        )
         assert response.status_code == 200
         data = response.json()["data"]
         assert data["correction_note"] == "我把定义和计算公式混淆了。"
-        assert data["status"] == "mastered"
-        assert data["mastered_at"] is not None
+        assert data["status"] == "corrected"
+        assert data["mastered_at"] is None
 
     @pytest.mark.asyncio
     async def test_daily_session_returns_priority_review_items(

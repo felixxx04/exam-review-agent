@@ -42,6 +42,8 @@ class MistakeRecord:
     mastered_at: str | None = None
     next_review_at: str | None = None
     review_history: list[dict] = field(default_factory=list)
+    error_cause_category: str | None = None
+    error_cause_label: str | None = None
 
 
 @dataclass
@@ -67,6 +69,12 @@ class MistakeUpdateRequest(BaseModel):
     correction_note: str | None = None
     status: str | None = None
     mastered: bool | None = None
+    error_cause_category: str | None = None
+
+
+class AdaptiveRetestRequest(BaseModel):
+    question_id: int
+    student_answer: str
 
 
 class DailySessionRequest(BaseModel):

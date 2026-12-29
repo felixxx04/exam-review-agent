@@ -35,6 +35,7 @@ class ScoreResult:
     mistake_recorded: bool
     score: float
     feedback: str = ""
+    mistake_id: str | None = None
 
 
 class TrackerAgent:
@@ -68,6 +69,7 @@ class TrackerAgent:
         source_chunk_ids: list[str] | None = None,
         source_material: str | None = None,
         course_id: int | None = None,
+        persisted_question_id: int | None = None,
     ) -> ScoreResult:
         """Score a student answer and record a mistake if incorrect.
 
@@ -91,9 +93,10 @@ class TrackerAgent:
             is_correct = student_answer == correct_answer
 
         mistake_recorded = False
+        mistake_id = None
         if not is_correct:
             wrong_at = datetime.now(timezone.utc)
-            await self.mistakes.create(
+            mistake = await self.mistakes.create(
                 {
                     "type": "mistake_records",
                     "id": f"{question_id}-{int(wrong_at.timestamp() * 1_000_000)}",
@@ -108,6 +111,7 @@ class TrackerAgent:
                     "question_type": question_type,
                     "explanation": explanation,
                     "source_chunk_ids": source_chunk_ids or [],
+                    "persisted_question_id": persisted_question_id,
                     "source_material": source_material,
                     "status": "unreviewed",
                     "attempt_count": 1,
@@ -119,11 +123,14 @@ class TrackerAgent:
                 }
             )
             mistake_recorded = True
+            if isinstance(mistake, Mapping) and mistake.get("id"):
+                mistake_id = str(mistake["id"])
 
         return ScoreResult(
             is_correct=is_correct,
             mistake_recorded=mistake_recorded,
             score=1.0 if is_correct else 0.0,
+            mistake_id=mistake_id,
         )
 
     # ------------------------------------------------------------------
@@ -143,6 +150,8 @@ class TrackerAgent:
 
         concept_stats: dict[str, dict] = {}
         for m in mistakes:
+            if m.get("status") == "mastered":
+                continue
             key, topic = self._review_labels(m)
             if key not in concept_stats:
                 concept_stats[key] = {

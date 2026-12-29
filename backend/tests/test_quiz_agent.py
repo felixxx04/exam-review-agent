@@ -65,6 +65,27 @@ async def test_quiz_generator_returns_empty_on_invalid_json():
 
 
 @pytest.mark.asyncio
+async def test_quiz_generator_drops_source_ids_not_returned_by_retrieval():
+    generator = QuizGenerator(llm_service=AsyncMock())
+    generator.llm_service.invoke = AsyncMock(
+        return_value=(
+            '[{"question":"问题","options":["A","B"],"correct":"A",'
+            '"explanation":"依据","source_chunk_ids":["trusted","invented"]}]'
+        )
+    )
+
+    questions = await generator.generate(
+        chunks=[ChunkStub(chunk_id="trusted", text="课件内容")],
+        count=1,
+    )
+
+    assert questions[0].source_chunk_ids == ["trusted"]
+    prompt = generator.llm_service.invoke.call_args[0][0][0]["content"]
+    assert "[trusted]" in prompt
+    assert "只能填写参考资料方括号中的真实ID" in prompt
+
+
+@pytest.mark.asyncio
 async def test_quiz_generator_prompt_includes_chunk_content():
     """The LLM prompt should include chunk text content."""
     generator = QuizGenerator(llm_service=AsyncMock())
@@ -209,6 +230,27 @@ async def test_quiz_agent_falls_back_to_scoped_material_when_topic_is_generic():
     assert fallback_call["material_scope"] == ["MQ.docx"]
     assert fallback_call["apply_quality_gate"] is False
     agent.generator.generate.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_quiz_agent_strict_evidence_mode_does_not_bypass_quality_gate():
+    agent = QuizAgent(
+        retrieval_service=AsyncMock(),
+        quiz_generator=AsyncMock(),
+    )
+    agent.retrieval.search = AsyncMock(return_value=[])
+
+    result = await agent.generate_quiz(
+        user_id="test-user",
+        topic="topic",
+        count=1,
+        material_scope=["notes.pdf"],
+        require_confident_evidence=True,
+    )
+
+    assert result.questions == []
+    assert agent.retrieval.search.await_count == 1
+    agent.generator.generate.assert_not_awaited()
 
 
 @pytest.mark.asyncio
