@@ -17,3 +17,10 @@ frontend/*.log
 frontend/test-results/
 impeccable-*.png
 uploads/
+
+# AI tooling
+.claude/
+.openclaw/
+.superpowers/
+skills/
+memory/
