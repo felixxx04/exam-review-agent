@@ -191,7 +191,6 @@
       <form id="upload-form" class="upload-box"><label for="course-files-input">导入自己的课件</label><input id="course-files-input" name="files" type="file" accept=".pptx,.docx,.txt,.md,.pdf" multiple><div class="muted-copy">支持 PPTX / DOCX / TXT / MD · 单文件 ≤ 8 MiB · 总计 ≤ 12 MiB。PDF 暂不支持。</div><button class="secondary-button" type="submit">上传并建立课程索引</button></form>
       ${custom ? `<section class="coverage-summary"><strong>资料覆盖范围</strong><p>${escapeHtml((coverage?.files || []).join('、'))}</p><span>${coverage?.file_count || 0} 个文件 · ${coverage?.chunk_count || 0} 个块 · ${coverage?.word_count || 0} 字</span></section>` : '<p class="muted-copy">预置样例课保留 20 道诊断题与定向复习闭环。导入自有课件后可生成带来源块的诊断题，并围绕上传资料检索问答。</p>'}
       <p class="muted-copy">${custom ? '上传内容仅保留在当前会话内存中。可随时切回预置样例课。' : '可以先做一题，答错后直接进入定向复习，也可以完成全部 20 道诊断题。'}</p>
-      <div class="promise-grid"><div class="promise"><strong>答案回到页码</strong><span>每个结论附课件文件和页码。</span></div><div class="promise"><strong>资料不足会拒答</strong><span>没有依据时直接说明。</span></div><div class="promise"><strong>答错改变下一步</strong><span>可能错因 → 复习任务 → 新题复测。</span></div></div>
       ${customQuestions.length ? `<section class="generated-questions"><div class="section-heading"><div><span class="eyebrow">来源可核验</span><h2>课件诊断题</h2></div></div>${questionCards}</section>` : ''}
     </div>`;
     document.querySelector('#course-select').addEventListener('change', async (event) => {
@@ -254,7 +253,7 @@
     const mistake = state.active_mistake;
     if (!mistake) { renderDiagnosticComplete(); return; }
     const correctAnswer = mistake.correct_answer || '';
-    app.innerHTML = `<span class="eyebrow">诊断结果 · ${escapeHtml(mistake?.knowledge_point || '')}</span><h2>这题答错了，先确认可能的错因。</h2><div class="result-card"><h3>可能错因 · ${escapeHtml(mistake?.possible_error_cause || '概念混淆')}</h3><p>这是基于题目和样例标注的可能原因，允许你在真实复习中修正。</p><p><strong>你的答案</strong> ${escapeHtml(mistake?.wrong_answer || '')}　<strong>课件答案</strong> ${escapeHtml(correctAnswer)}</p></div><div class="action-row"><button id="open-task" class="primary-button">进入定向复习</button><button id="continue-diagnostic" class="secondary-button">继续下一题</button></div><p class="muted-copy" style="margin-top:16px">右侧页注已定位到 ${escapeHtml(mistake?.evidence?.source || '')} · ${escapeHtml(formatSlides(mistake?.evidence?.slides || ''))}。</p>`;
+    app.innerHTML = `<span class="eyebrow">诊断结果 · ${escapeHtml(mistake?.knowledge_point || '')}</span><h2>这题答错了，先确认可能的错因。</h2><div class="result-card"><h3>可能错因 · ${escapeHtml(mistake?.possible_error_cause || '概念混淆')}</h3><p>这是基于题目和样例标注的可能原因，允许你在真实复习中修正。</p><p><strong>你的答案</strong> ${escapeHtml(mistake?.wrong_answer || '')}　<strong>课件答案</strong> ${escapeHtml(correctAnswer)}</p></div><div class="action-row"><button id="open-task" class="primary-button">进入定向复习</button><button id="continue-diagnostic" class="secondary-button">继续下一题</button></div><p class="muted-copy evidence-note">右侧页注已定位到 ${escapeHtml(mistake?.evidence?.source || '')} · ${escapeHtml(formatSlides(mistake?.evidence?.slides || ''))}。</p>`;
     bindStep('#open-task', '/api/review/task', '加载中…', '已打开定向复习任务');
     bindStep('#continue-diagnostic', '/api/diagnostic/next', '加载中…');
   }
@@ -272,7 +271,7 @@
       <section class="task-section"><h3>执行步骤</h3><ol>${steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol></section>
       <section class="task-section"><h3>完成标准</h3><p>${escapeHtml(task.completion_standard || '能独立回答新题，并让回答与课件依据保持一致。')}</p></section>
       <div class="task-source">课件依据见右侧 · ${escapeHtml(task.source || '')} · ${escapeHtml(formatSlides(task.slides || ''))}</div>
-    </div><div class="action-row" style="margin-top:20px"><button id="start-retest" class="primary-button">开始新题复测</button><span class="muted-copy">复测通过后才更新掌握状态</span></div>`;
+    </div><div class="action-row task-actions"><button id="start-retest" class="primary-button">开始新题复测</button><span class="muted-copy">复测通过后才更新掌握状态</span></div>`;
     bindStep('#start-retest', '/api/review/start-retest', '加载中…', '已进入新题复测');
   }
   function renderRetest() {
